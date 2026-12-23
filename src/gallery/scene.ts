@@ -1,31 +1,27 @@
 // Three.js scene construction.
 //
 // Builds the room shell (floor, ceiling, walls), a deliberately tiny lighting
-// rig, and the framed paintings and plaque of each display, positioned from the
+// rig, and the mounted works and plaque of each display, positioned from the
 // precomputed RoomLayout.
 //
 // Performance note: this scene is *static* (only the camera moves) and has to
 // run on phones, so we do not light it with dozens of real spotlights. Instead:
 //   • room surfaces use the cheap MeshLambertMaterial (no PBR maths);
-//   • paintings use MeshBasicMaterial — unlit, so they render at full speed and
-//     show their own true colours and values (you don't want a 3D light gradient
-//     smeared across a painting anyway);
-//   • the "spotlight wash" on each piece, the spill on the floor, and the
+//   • paintings, frames and their shadows are unlit too; see mount.ts;
+//   • the "spotlight wash" on each display, the spill on the floor, and the
 //     ceiling fixtures are all just additive textured quads — pure overdraw, no
 //     lighting cost.
 // Total real lights: one hemisphere + two directionals.
 
 import * as THREE from 'three';
 import type { Collection } from '~/types';
-import { imageUrl } from '~/content/catalogue';
 import { artworkLabel, groupLabel, type Label } from './labels';
-import { ART_CENTER_Y, ROOM, type DisplayLayout } from './layout';
+import { ROOM, STANDOFF, extentOf, type DisplayLayout } from './layout';
+import { createMountResources, mountWork, type MountResources } from './mount';
 
-const FRAME_BORDER = 0.05;           // frame border around a painting (m)
-const FRAME_DEPTH = 0.045;           // how far the frame box protrudes from the wall (m)
 const CEILING_FIXTURE_SPACING = 6.5; // distance between ceiling light fixtures along the corridor (m)
 const PLAQUE_Y = 1.18;               // hanging height of the wall placard (m)
-const WALL_GLOW_RISE = 0.22;         // how far above a painting's centre its light pool peaks (m)
+const WALL_GLOW_RISE = 0.22;         // how far above a display's centre its light pool peaks (m)
 
 // ---- procedural textures (built once, reused) -----------------------------
 
@@ -91,13 +87,6 @@ function makeGlowTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-function loadPaintingTexture(url: string): THREE.Texture {
-  const tex = new THREE.TextureLoader().load(url);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return tex;
-}
-
 /** Small wall placard texture: title, credit line, and the story if it fits. */
 function makePlaqueTexture(label: Label): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
@@ -152,7 +141,7 @@ export interface SceneResources {
   wallGlowMat: THREE.MeshBasicMaterial;
   floorGlowMat: THREE.MeshBasicMaterial;
   fixtureMat: THREE.MeshBasicMaterial;
-  frameMat: THREE.MeshLambertMaterial;
+  mounts: MountResources;
 }
 
 export function createSceneResources(): SceneResources {
@@ -169,7 +158,7 @@ export function createSceneResources(): SceneResources {
       blending: THREE.AdditiveBlending, opacity: 0.3
     }),
     fixtureMat: new THREE.MeshBasicMaterial({ color: 0xfff4e2 }),
-    frameMat: new THREE.MeshLambertMaterial({ color: 0x1a160f })
+    mounts: createMountResources()
   };
 }
 
@@ -179,7 +168,10 @@ export function disposeSceneResources(res: SceneResources): void {
   res.wallGlowMat.dispose();
   res.floorGlowMat.dispose();
   res.fixtureMat.dispose();
-  res.frameMat.dispose();
+  for (const material of Object.values(res.mounts) as THREE.MeshBasicMaterial[]) {
+    material.map?.dispose();
+    material.dispose();
+  }
 }
 
 // ---- room shell + lighting ------------------------------------------------
@@ -248,7 +240,7 @@ export function buildRoom(scene: THREE.Scene, roomLength: number, res: SceneReso
 // ---- displays -------------------------------------------------------------
 
 /**
- * Hang one display: its framed paintings with faked light, and one plaque.
+ * Hang one display: its works, their faked light, and one plaque.
  * Returns the painting meshes for raycasting; each has its Surface in userData.
  */
 export function hangDisplay(
@@ -259,46 +251,29 @@ export function hangDisplay(
 ): THREE.Mesh[] {
   const { wallX, inward, group } = display;
   const facing = (inward * Math.PI) / 2;
-  const frameCenterX = wallX + inward * (FRAME_DEPTH / 2);
+  const { centerY, centerZ, width, height } = extentOf(display.surfaces);
+
+  // Faked spotlight wash on the wall, behind the (opaque) works, so only the
+  // halo around them shows — exactly how a wall-washed work looks.
+  const wallGlow = new THREE.Mesh(res.unitPlane, res.wallGlowMat);
+  wallGlow.scale.set(width * 1.8, height * 2.4, 1);
+  wallGlow.position.set(wallX + inward * 0.008, centerY + WALL_GLOW_RISE, centerZ);
+  wallGlow.rotation.y = facing;
+  scene.add(wallGlow);
+
+  // Spill on the floor at the foot of the wall.
+  const floorGlow = new THREE.Mesh(res.unitPlane, res.floorGlowMat);
+  floorGlow.scale.set(1.6, width * 1.5, 1);
+  floorGlow.rotation.x = -Math.PI / 2;
+  floorGlow.position.set(wallX + inward * 0.85, 0.025, centerZ);
+  scene.add(floorGlow);
 
   const paintings = display.surfaces.map((surface) => {
-    const { x, z, width, height } = surface;
-
-    // Faked spotlight wash on the wall, behind the (opaque) painting, so only the
-    // halo around the piece shows — exactly how a wall-washed work looks.
-    const wallGlow = new THREE.Mesh(res.unitPlane, res.wallGlowMat);
-    wallGlow.scale.set(width * 1.8, height * 2.4, 1);
-    wallGlow.position.set(wallX + inward * 0.008, ART_CENTER_Y + WALL_GLOW_RISE, z);
-    wallGlow.rotation.y = facing;
-    scene.add(wallGlow);
-
-    // Spill on the floor at the foot of the wall.
-    const floorGlow = new THREE.Mesh(res.unitPlane, res.floorGlowMat);
-    floorGlow.scale.set(1.6, width * 1.5, 1);
-    floorGlow.rotation.x = -Math.PI / 2;
-    floorGlow.position.set(wallX + inward * 0.85, 0.025, z);
-    scene.add(floorGlow);
-
-    // Frame: a shallow box proud of the wall.
-    const frame = new THREE.Mesh(
-      new THREE.BoxGeometry(width + FRAME_BORDER * 2, height + FRAME_BORDER * 2, FRAME_DEPTH),
-      res.frameMat
-    );
-    frame.position.set(frameCenterX, ART_CENTER_Y, z);
-    frame.rotation.y = facing;
-    scene.add(frame);
-
-    // The painting itself — unlit, full-colour.
-    const mesh = new THREE.Mesh(
-      res.unitPlane,
-      new THREE.MeshBasicMaterial({ map: loadPaintingTexture(imageUrl(collection, surface.image)) })
-    );
-    mesh.scale.set(width, height, 1);
-    mesh.position.set(x, ART_CENTER_Y, z);
-    mesh.rotation.y = facing;
-    mesh.userData = { surface };
-    scene.add(mesh);
-    return mesh;
+    const mounted = mountWork(collection, surface, res.mounts, res.unitPlane);
+    mounted.group.position.set(wallX + inward * STANDOFF, surface.y, surface.z);
+    mounted.group.rotation.y = facing;
+    scene.add(mounted.group);
+    return mounted.picture;
   });
 
   // Wall plaque, just past the entrance-side (+z) edge of the display, hung low.

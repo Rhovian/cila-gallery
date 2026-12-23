@@ -1,7 +1,8 @@
 ---
 // One work on the Venezuela Impressions page. Its pictures open in the viewer.
 import type { Collection } from '~/types';
-import { imageUrl, worksOf } from '~/content/catalogue';
+import { imageUrl, shortName, worksOf } from '~/content/catalogue';
+import { frameStyle } from '~/content/framing';
 import { inquiry } from '~/content/inquiry';
 
 interface Props {
@@ -10,19 +11,20 @@ interface Props {
 }
 const { collection, id } = Astro.props;
 const { title, artwork, views } = worksOf(collection).find((w) => w.id === id)!;
+const name = shortName(title, collection.groups.find((g) => g.artworks.includes(id))); // its set is headed by the group
 ---
 
-<figure class="piece" data-work={id} style={`--ratio:${views[0]!.image.aspect}`}>
+<figure class="piece" data-work={id} style={`--ratio:${views[0]!.image.aspect};${frameStyle(artwork, views[0]!.image)}`}>
   <div class="views">
     {views.map(({ artwork, image }, i) => (
-      <a class="art" href={`#${id}`} data-view={artwork} style={`--ratio:${image.aspect}`}>
+      <a class="art mount" href={`#${id}`} data-view={artwork.id} style={`--ratio:${image.aspect};${frameStyle(artwork, image)}`}>
         <img loading="lazy" src={imageUrl(collection, image)} alt={title + (i ? ', second angle' : '')} />
       </a>
     ))}
   </div>
   <figcaption class="cap">
     <div>
-      <a class="title" href={`#${id}`} data-view={views[0]!.artwork}>{title}</a>
+      <a class="title" href={`#${id}`} data-view={views[0]!.artwork.id} aria-label={title}>{name}</a>
       <p class="meta">{[artwork.medium, artwork.year].filter(Boolean).join(' · ')}</p>
     </div>
     <a class="inquire" href={inquiry(title)} aria-label={`Inquire about ${title}`}>Inquire</a>
@@ -31,12 +33,11 @@ const { title, artwork, views } = worksOf(collection).find((w) => w.id === id)!;
 
 <style>
   .views { display: flex; gap: 2vw; }
-  .art { display: block; flex: calc(var(--ratio)*10); min-width: 0; cursor: zoom-in; }
+  .art { display: block; flex: calc(var(--ratio)*10); min-width: 0; cursor: zoom-in; padding: calc(100% * var(--rim) / (1 + 2 * var(--rim))); /* its frame */ }
   .art img {
     background: #e6decf; /* bare canvas until it loads */
     width: 100%;
     aspect-ratio: var(--ratio);
-    box-shadow: 1px 3px 4px #27190763, 5px 9px 16px #3b281434, 10px 21px 36px #56351424;
     transition: translate .5s;
   }
   @media (hover: hover) {

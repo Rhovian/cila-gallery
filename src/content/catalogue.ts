@@ -2,6 +2,7 @@
 // the collection or room at fault, and stops `astro dev` and `astro build`.
 
 import type { Artwork, ArtworkImage, Collection, Panel, ResolvedRoom, Room } from '~/types';
+import { FINISHES } from './framing';
 
 function fail(where: string, problem: string): never {
   throw new Error(`[content] ${where}: ${problem}`);
@@ -32,6 +33,11 @@ export function nameOf({ title, label }: Artwork, panel?: Panel): string {
   return [title ?? label, panel?.label].filter(Boolean).join(' — ');
 }
 
+/** A name without its group's, for use beneath the group's title: "No. 2". */
+export function shortName(name: string, group?: { title: string }): string {
+  return name.replace(group?.title ?? '', '').replace(/^[\s:—]+/, '') || name;
+}
+
 /** A work as visitors count them. */
 export interface Work {
   /** Its fragment in the collection's URL. */
@@ -39,7 +45,7 @@ export interface Work {
   title: string;
   artwork: Artwork;
   story?: string;
-  views: { artwork: string; image: ArtworkImage }[];
+  views: { artwork: Artwork; image: ArtworkImage }[];
 }
 
 /** One entry per artwork, and one for each group of `views`. */
@@ -52,7 +58,7 @@ export function worksOf({ artworks, groups }: Collection): Work[] {
       title: group?.views ? group.title : nameOf(artwork),
       artwork,
       story: artwork.story ?? group?.story,
-      views: members.flatMap((a) => surfacesOf(a).map(({ image }) => ({ artwork: a.id, image })))
+      views: members.flatMap((a) => surfacesOf(a).map(({ image }) => ({ artwork: a, image })))
     };
   });
   return works.filter((work, i) => works.findIndex((w) => w.id === work.id) === i);
@@ -70,6 +76,15 @@ function validateCollection({ id, artworks, groups, cover }: Collection): void {
   for (const artwork of artworks) {
     const at = `${where}, artwork "${artwork.id}"`;
     if (!artwork.title && !artwork.label) fail(at, 'needs a title or a label');
+    if (artwork.frame) {
+      const { finish, width = 1, depth = 1, mat, float } = artwork.frame;
+      const hex = /^#[0-9a-f]{6}$/i;
+      if (!Object.hasOwn(FINISHES, finish) && !hex.test(finish)) {
+        fail(at, `frame finish must be ${Object.keys(FINISHES).join(', ')} or a six-digit hex colour`);
+      }
+      if (mat && (float || !hex.test(mat.color))) fail(at, 'frame mat needs a six-digit hex colour, and cannot float');
+      if (![width, depth, mat?.width ?? 1].every((n) => n > 0 && n <= 25)) fail(at, 'frame widths and depth are percentages, up to 25');
+    }
     if (artwork.panels) requireUnique(`${at} panels`, artwork.panels.map((p) => p.id));
     const photographs = artwork.panels ? artwork.panels.map((p) => p.images) : [artwork.images];
     if (!photographs.length || photographs.some((images) => !images?.[0]?.file)) {
@@ -95,8 +110,10 @@ function resolveRoom(room: Room, collections: Collection[]): ResolvedRoom {
   if (!room.displays.length) fail(where, 'has no displays');
   const displays = room.displays.map((ref) => {
     if ('artwork' in ref) return { artworks: [find(collection.artworks, ref.artwork, where, 'artwork')] };
+    const { columns } = ref;
+    if (columns !== undefined && !(Number.isInteger(columns) && columns > 0)) fail(where, 'columns must be a whole number above 0');
     const group = find(collection.groups, ref.group, where, 'group');
-    return { group, artworks: group.artworks.map((id) => find(collection.artworks, id, where, 'artwork')) };
+    return { group, columns, artworks: group.artworks.map((id) => find(collection.artworks, id, where, 'artwork')) };
   });
   // A painting can only hang in one place, so each surface has one position.
   requireUnique(`${where} displays`, displays.flatMap((d) => d.artworks.map((a) => a.id)));

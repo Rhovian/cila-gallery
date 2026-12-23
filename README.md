@@ -39,11 +39,13 @@ src/
 │   ├── series/              # One file per collection: artworks and groups
 │   ├── rooms.ts             # What hangs in each room, and any authored tours
 │   ├── catalogue.ts         # Validates content, looks up references, names, works and image URLs
+│   ├── framing.ts           # Each work's frame, mat and depth, for the page and the room
 │   ├── inquiry.ts           # The email behind every inquiry link
 │   └── files.mjs            # Build-time check of image files and aspects
 ├── gallery/
 │   ├── layout.ts            # Where every painting hangs
 │   ├── scene.ts             # three.js geometry for the room and displays
+│   ├── mount.ts             # One mounted work: picture, frame and shadows
 │   ├── labels.ts            # Words for the wall plaque and the overlay
 │   ├── tour.ts              # Tour stops and the schedule that times them
 │   ├── choreography.ts      # Scroll and focus → camera and overlay
@@ -92,6 +94,29 @@ References are by ID. Array order matters only in a group's `artworks`, a room's
 
 `year`, `medium`, `dimensions` and `story` are optional; leave them out when unknown. Use `label` instead of `title` when there is no formal title, with enough to identify the artwork on its own, e.g. "Freedom? No. 2". It reads the same in every group and room. The first image is displayed. Later ones are alternate photographs and never hang.
 
+### Frame an artwork
+
+Set `frame` on the artwork. The collection page, the viewer and the room all draw it.
+
+```ts
+frame: { finish: 'white', mat: { color: '#f0eadf' } }        // paper
+frame: { finish: 'oak', float: true, width: 2, depth: 6 }    // canvas or wood
+frame: { finish: '#3d5a52' }                                 // any six-digit hex colour
+frame: false                                                 // bare everywhere
+```
+
+| Option | Meaning | If omitted |
+|---|---|---|
+| `finish` | `black`, `white`, `oak`, `walnut` or a hex colour | Required |
+| `width` | Width of the frame's face, % | 3 |
+| `depth` | Distance it stands off the room's wall, % | 4 |
+| `mat` | Border between picture and frame: `color` (hex) and `width` (%) | No mat; its `width` is 4 |
+| `float` | A shadow gap around the picture instead of a mat | `false` |
+
+Percentages are of the picture's shorter side. `depth` and wood grain show only in the room.
+
+Without `frame`, a work is bare on the page and in the viewer. In the room, `medium` decides: canvas and wood float in a black frame, sculpture is bare, and everything else has a plain black frame.
+
 The artwork appears on its collection page. For Venezuela Impressions, also place it in `src/pages/gallery/venezuela-impressions.astro`, in viewer order, and optionally in the collage in `src/pages/index.astro`. An artwork hangs in a room only when a room displays it or its group.
 
 ### Add a multi-panel piece
@@ -127,8 +152,10 @@ Set the collection's `cover` to an artwork ID. It represents the collection on W
 Order `displays` in `src/content/rooms.ts`. Spacing and wall sides are automatic. An artwork can hang only once per room.
 
 ```ts
-displays: [{ group: 'freedom-question' }, { artwork: 'waiting' }]
+displays: [{ group: 'freedom-question' }, { artwork: 'waiting' }, { group: 'happy-birds-sad-city', columns: 2 }]
 ```
+
+`columns` hangs a group in rows of that many, read left to right from the top. Without it the group hangs in one row, in walking order.
 
 To add a collection or room, register it in `src/content/index.ts`. The room's `id` is its URL, and its page and link from Works follow. A collection without a room has no entry link. A collection's `description`, `statement` and `links` to other sites are optional. The viewer's inquiry wording is for the Venezuela Impressions fundraiser; revise it in `Viewer.astro` and `inquiry.ts` before adding a room for another collection.
 
@@ -163,7 +190,8 @@ Then walk the room at desktop and phone widths. [docs/gallery-walkthrough.md](do
 
 - **Camera choreography** — `src/gallery/tour.ts` for durations and scroll distance; `src/gallery/choreography.ts` for eases, framing and sway.
 - **Room dimensions** — `ROOM` const in `src/gallery/layout.ts`.
-- **Painting size on wall** — `SURFACE_HEIGHT`, `MAX_DISPLAY_WIDTH` in `src/gallery/layout.ts`. All paintings hang at one height, scaled down in wide displays; physical dimensions are not used.
+- **Hanging** — in `src/gallery/layout.ts`: `PICTURE_HEIGHT`, `FRAME_GAP`, and the limits a large display is scaled down to. `SIZE_CONTRAST` sets how far `dimensions` count: 0 hangs every picture at one height, 1 in true proportion. A work without `dimensions` takes the size of the first in its group that has them, else 30 in tall.
+- **Frame finishes** — `FINISHES` in `src/content/framing.ts`. Their light and shadow are in `src/gallery/mount.ts` for the room and `src/layouts/Base.astro` for the page.
 - **Wall color, lighting, fog** — `src/gallery/scene.ts` and `src/gallery/init.ts`. Test against real images before committing — color tuning should be informed by the actual paintings.
 - **Palette** — `tailwind.config.mjs`. Cream + ink families.
 - **Typography** — Cormorant Garamond (serif) and Inter (sans), loaded from Google Fonts in `Base.astro`.

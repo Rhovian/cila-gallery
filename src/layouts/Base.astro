@@ -42,4 +42,23 @@ const { title, description = 'Carolina Amat (CILA) — paintings of Venezuela, o
     margin: 0;
     padding: 0;
   }
+
+  /* Mat, frame and shadow, drawn outside the photograph so they never crop it.
+     Lengths are fractions of its width; `frameStyle` sets them. */
+  .mount { --face: 0; --gap: 0; --rim: 0; container-type: inline-size; }
+  .mount img {
+    --in: calc(var(--gap) * 100cqw);
+    --out: calc(var(--rim) * 100cqw);
+    --edge: calc(var(--face) * 12cqw);
+    --lit: color-mix(in srgb, var(--finish, #fff) 82%, #fff);
+    --dim: color-mix(in srgb, var(--finish, #fff) 80%, #2b1d10);
+    --cast: 1px 2px 4px var(--out) #27190740, 3px 8px 18px var(--out) #3b281422, 7px 18px 36px var(--out) #56351418;
+    box-shadow:
+      0 0 0 var(--in) var(--gap-color, #fff),
+      calc(var(--edge) * -.3) calc(var(--edge) * -.4) 0 calc(var(--in) + var(--edge) * .6) var(--dim),
+      0 0 0 calc(var(--in) + var(--edge)) var(--lit),
+      calc(var(--edge) * -.2) calc(var(--edge) * -.3) 0 calc(var(--out) - var(--edge) * .7) var(--finish, #fff),
+      0 0 0 var(--out) var(--dim),
+      var(--cast);
+  }
 </style>

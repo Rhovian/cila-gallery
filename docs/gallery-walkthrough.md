@@ -1,5 +1,17 @@
 # Gallery walkthrough
 
+## Framing and hanging
+
+Run on 23 December 2026 with headless Chromium (software WebGL) against the production build, at 1440 × 900 and 390 × 844. The exhibition and viewer checks below were repeated at all five of their sizes. Physical phones and other browsers were not tested. Where this differs from the runs below, this is current.
+
+- Only the four Happy Birds works have a frame on the page, white with a cream mat. Frames in a row are one height, and photographs keep their proportions.
+- Captions beneath a group's title read "No. 1", "No. 2", "No. 3" and "Ghost". Links and inquiries still carry full names.
+- The frame leaves the viewer's controls clear, and zooming hides it.
+- In the room Happy Birds hangs two by two, in the page's order. Clicking each finds that work, and Escape returns to an identical picture.
+- Choosing a painting by keyboard keeps focus on it, so a second Enter opens the viewer. Focus was dropped before.
+- Paintings hang at different heights, by `dimensions`. Sculpture has no frame, and canvas and wood float in theirs.
+- In a temporary copy, oak, walnut, black, a custom green, mats, floating frames and `frame: false` were each viewed on the page and in the room.
+
 ## Exhibition and artwork viewer
 
 Run on 23 December 2026 with headless Chromium (software WebGL) against the production build, at 1440 × 900, 390 × 844, 768 × 1024, 320 × 568 and 844 × 390, the last three with reduced motion. Physical phones and other browsers were not tested. Where this differs from the earlier run below, this is current.

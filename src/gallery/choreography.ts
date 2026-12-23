@@ -13,9 +13,9 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { TourMode } from '~/types';
-import { nameOf } from '~/content/catalogue';
+import { nameOf, shortName } from '~/content/catalogue';
 import { artworkLabel } from './labels';
-import { ART_CENTER_Y, ROOM, extentOf, type RoomLayout, type Surface } from './layout';
+import { ROOM, extentOf, type RoomLayout, type Surface } from './layout';
 import { galleryState, resetState, updateState } from './state';
 import {
   closestVisit, holdProgress, phaseAt, planTour, scheduleTour,
@@ -79,20 +79,21 @@ export function setupCameraChoreography(
 
   /** Frame some surfaces from the corridor, or as close as fits the screen. */
   const frame = (surfaces: Surface[], closeUp: boolean): Pose => {
-    const { x, height, display } = surfaces[0]!;
-    const { centerZ, width } = extentOf(surfaces);
+    const { x, display } = surfaces[0]!;
+    const { centerY, centerZ, width, height } = extentOf(surfaces);
     const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-    // A close-up leaves room for its words: beside it, or below on an upright screen.
+    // A close-up, or several rows, leaves room for its words: beside it, or below on an upright screen.
     const upright = camera.aspect < 1;
-    const left = closeUp && !upright ? Math.min(0.4, 440 / window.innerWidth) : 0;
-    const below = closeUp && upright ? (mode === 'mobile' ? 150 / window.innerHeight : 0.3) : 0;
+    const full = closeUp || surfaces.some((s) => s.y !== surfaces[0]!.y);
+    const left = full && !upright ? Math.min(0.4, 440 / window.innerWidth) : 0;
+    const below = !full ? 0 : !upright ? 0.1 : mode === 'mobile' ? 150 / window.innerHeight : 0.3; // beside words, just the hint
     const fit = Math.max(height / (1 - below), width / camera.aspect / (1 - left)) / 2 / tanV;
-    const needed = closeUp ? fit * CLOSE_UP_MARGIN : fit;
+    const needed = full ? fit * CLOSE_UP_MARGIN : fit;
     const dist = closeUp ? THREE.MathUtils.clamp(needed, CLOSE_UP_MIN_DIST, CLOSE_UP_MAX_DIST) : Math.abs(x);
     return {
-      x: closeUp ? x + display.inward * dist : 0, y: closeUp ? ART_CENTER_Y : EYE_Y, z: centerZ,
-      tx: x, ty: ART_CENTER_Y, tz: centerZ,
-      right: left / 2, up: closeUp ? below / 2 : 0.05, // a group clears the words below it
+      x: closeUp ? x + display.inward * dist : 0, y: closeUp ? centerY : EYE_Y, z: centerZ,
+      tx: x, ty: centerY, tz: centerZ,
+      right: left / 2, up: full ? below / 2 : 0.07, // a row clears the words below it
       zoom: Math.min(1, dist / needed) // widen the lens when the room is too narrow to step back
     };
   };
@@ -126,8 +127,7 @@ export function setupCameraChoreography(
     const facing = focused ? [focused] : phase.kind === 'hold' ? phase.visit.surfaces : [];
     const choices = [...new Set(facing.map((s) => s.artwork))].map((artwork) => {
       const name = nameOf(artwork);
-      const group = facing[0]!.display.group?.title ?? '';
-      return { id: artwork.id, name, short: name.replace(group, '').replace(/^[\s:—]+/, '') };
+      return { id: artwork.id, name, short: shortName(name, facing[0]!.display.group) };
     });
     updateState({ progress, label, choices, focused: !!focused, hasScrolled: galleryState.hasScrolled || progress > 0.005 });
   };
@@ -164,7 +164,9 @@ export function setupCameraChoreography(
 
   /** Move the scroll to a visit without it counting as the user scrolling. */
   const park = (visit: Visit) => {
+    const active = document.activeElement;
     trigger.refresh(); // the scroll distance may have changed with the mode
+    if (active instanceof HTMLElement) active.focus({ preventScroll: true }); // refreshing re-pins the room, which drops focus
     progress = holdProgress(schedule, visit);
     trigger.scroll(trigger.start + progress * (trigger.end - trigger.start));
     lastScroll = trigger.scroll(); // re-read in case the browser rounded

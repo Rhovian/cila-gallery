@@ -22,6 +22,22 @@ export interface Panel {
   images: Photographs;
 }
 
+type Hex = `#${string}`;
+
+/** Lengths are percentages of the picture's shorter side. */
+export interface Frame {
+  /** A named finish, or a six-digit hex colour. */
+  finish: 'black' | 'white' | 'oak' | 'walnut' | Hex;
+  /** Width of the face; 3 if omitted. */
+  width?: number;
+  /** How far it stands off the wall of a room; 4 if omitted. */
+  depth?: number;
+  /** A border between the picture and the frame, usually for paper. `width` is 4 if omitted. */
+  mat?: { color: Hex; width?: number };
+  /** Leave a shadow gap around the picture instead, usually for canvas or wood. */
+  float?: boolean;
+}
+
 /** One work by the artist, whether a single painting or several panels. */
 export type Artwork = {
   /** Stable kebab-case ID, unique within the collection. Independent of filenames. */
@@ -33,6 +49,8 @@ export type Artwork = {
   year?: string;
   medium?: string;
   dimensions?: string;
+  /** Omitted: bare on the page, black in a room (sculpture stays bare). `false`: bare everywhere. */
+  frame?: Frame | false;
   story?: string;
 } & (
   | { images: Photographs; panels?: undefined }
@@ -72,7 +90,8 @@ export interface Narrative {
   body?: string;
 }
 
-export type DisplayRef = { artwork: string } | { group: string };
+/** `columns` hangs a group in rows of that many, rather than one row. */
+export type DisplayRef = { artwork: string } | { group: string; columns?: number };
 
 export type TourStop =
   | { group: string }
@@ -97,6 +116,7 @@ export interface Room {
 /** A `DisplayRef` with its references looked up. */
 export interface Display {
   group?: Group;
+  columns?: number;
   artworks: Artwork[];
 }
 

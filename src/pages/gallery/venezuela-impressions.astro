@@ -82,11 +82,11 @@ const room = `/gallery/${rooms.find((r) => r.collection === collection)!.id}/roo
             <h2>Happy Birds, Sad City</h2>
             <p>{story('happy-birds-sad-city')}</p>
           </header>
-          <div class="row">
+          <div class="row wide">
             <Work collection={collection} id="happy-birds-sad-city-1" />
             <Work collection={collection} id="happy-birds-sad-city-2" />
           </div>
-          <div class="row">
+          <div class="row wide">
             <Work collection={collection} id="happy-birds-sad-city-3" />
             <Work collection={collection} id="happy-birds-sad-city-ghost" />
           </div>
@@ -268,9 +268,10 @@ const room = `/gallery/${rooms.find((r) => r.collection === collection)!.id}/roo
     margin-bottom: 3vw;
   }
   .set > header p,.side p { font-size: clamp(20px, 1.55vw, 32px); max-width: 28em; text-wrap: pretty; }
-  .row { display: flex; align-items: flex-start; gap: 2.6vw; }
-  .row :global(.piece) { flex: calc(var(--ratio)*10); min-width: 0; }
-  .row + .row { margin-top: 3vw; }
+  .row { display: flex; align-items: flex-start; gap: 4.5vw; }
+  /* Shares the width by proportions, frames included, so a row is one height. */
+  .row :global(.piece) { flex: calc(10*(1 + 2*var(--rim, 0))/(1/var(--ratio) + 2*var(--rim, 0))); min-width: 0; }
+  .row + .row { margin-top: 4vw; }
   .alone { width: 58%; }
   .right { margin-left: auto; }
   .monument {
@@ -290,7 +291,7 @@ const room = `/gallery/${rooms.find((r) => r.collection === collection)!.id}/roo
     margin-bottom: .4em;
   }
   .monument :global(:is(.meta, .inquire)) { color: #d3cabd; }
-  .monument :global(.art img) { box-shadow: 0 20px 70px #0007; }
+  .monument :global(.art img) { --cast: 0 20px 70px var(--out) #0007; }
   .beside {
     display: grid;
     grid-template-columns: 1fr minmax(0, min(56vw, 130vh));
@@ -325,7 +326,7 @@ const room = `/gallery/${rooms.find((r) => r.collection === collection)!.id}/roo
     .companions :global(.piece) { flex: 1; }
     .row { gap: 18px; }
     .row.wide { gap: 44px; }
-    .row + .row { margin-top: 30px; }
+    .row + .row { margin-top: 44px; }
     .row:not(.wide) :global(.cap) { display: block; }
     .closing { padding: 64px var(--g); }
   }

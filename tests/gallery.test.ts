@@ -37,9 +37,19 @@ test('a diptych is one artwork with two surfaces; a pair is two artworks', () =>
   const [pair, diptych] = layout.displays;
   assert.equal(groupLabel(pair!.group!).credit, '2 works');
   assert.equal(artworkLabel(diptych!.artworks[0]!).credit, '1 work, 2 panels');
+  // Four works in two columns hang as two rows, clear of each other; known sizes show, unknown ones follow their group.
+  const grid = sample();
+  grid.collection.artworks.push({ id: 'c', label: 'No. 3', dimensions: '10 × 10 in', images: [image('c.webp')] }, { id: 'd', label: 'No. 4', dimensions: '40 × 40 in', images: [image('d.webp')] });
+  grid.collection.groups[0]!.artworks.push('c', 'd');
+  grid.room.displays[0] = { group: 'pair', columns: 2 };
+  const [a, b, c, d] = layoutOf(grid).displays[0]!.surfaces;
+  const apart = (from: number, to: number, ...of: (typeof a)[]) => from - to > of.reduce((sum, s) => sum + s!.width / 2 + s!.mount.rim, 0);
+  assert.ok(a!.y === b!.y && c!.y === d!.y && a!.z === c!.z && b!.z === d!.z);
+  assert.ok(apart(a!.y, d!.y, a, d) && apart(c!.z, d!.z, c, d));
+  assert.ok(a!.height === c!.height && c!.height < d!.height);
   const views = sample().collection;
   views.groups[0]!.views = true; // two photographs of one work
-  assert.deepEqual(worksOf(views).map((w) => [w.id, w.views.map((v) => v.artwork)]), [['diptych', ['diptych', 'diptych']], ['pair', ['a', 'b']]]);
+  assert.deepEqual(worksOf(views).map((w) => [w.id, w.views.map((v) => v.artwork.id)]), [['diptych', ['diptych', 'diptych']], ['pair', ['a', 'b']]]);
 });
 
 test('the default tour follows what hangs, whatever other groups exist', () => {
@@ -58,6 +68,10 @@ test('authoring errors name the place and the problem', () => {
     [/group "pair": is empty/, ({ collection }) => { collection.groups[0]!.artworks = []; }],
     [/artwork "a": has no displayable image/, ({ collection }) => { collection.artworks[1]!.images = []; }],
     [/artwork "a": "a.webp" needs its aspect/, ({ collection }) => { collection.artworks[1]!.images![0]!.aspect = 0; }],
+    [/artwork "a": frame finish/, ({ collection }) => { collection.artworks[1]!.frame = { finish: '#fff' }; }],
+    [/artwork "a": frame mat/, ({ collection }) => { collection.artworks[1]!.frame = { finish: 'oak', mat: { color: 'cream' as '#' } }; }],
+    [/artwork "a": frame widths/, ({ collection }) => { collection.artworks[1]!.frame = { finish: 'oak', depth: -1 }; }],
+    [/room "room": columns/, ({ room }) => { room.displays[0] = { group: 'pair', columns: 0 }; }],
     [/cover: no artwork "gone"/, ({ collection }) => { collection.cover = 'gone'; }],
     [/room "room": no group "gone"/, ({ room }) => { room.displays[0] = { group: 'gone' }; }],
     [/room "room" displays: duplicate or empty ID "a"/, ({ room }) => { room.displays.push({ artwork: 'a' }); }],

@@ -1,10 +1,13 @@
-import type { Collection } from '~/types';
+import type { Collection, Frame } from '~/types';
 
 // Image files live in /public/paintings/venezuela-impressions/. Array order here is
 // the order of the artwork viewer. It has no effect on the room; see ../rooms.ts.
 //
 // Years, media and dimensions are from the artist's own page for this series.
 // TODO(CILA): they, and stories, are missing where omitted.
+
+// The mat evens out the different paper tones of the four photographs.
+const happyBirdsFrame: Frame = { finish: 'white', mat: { color: '#f0eadf' } };
 
 export const venezuelaImpressions: Collection = {
   id: 'venezuela-impressions',
@@ -49,24 +52,28 @@ My heart has always remained with the people of Venezuela who continue to suffer
     {
       id: 'happy-birds-sad-city-1',
       label: 'Happy Birds, Sad City No. 1',
+      frame: happyBirdsFrame,
       year: '2020', medium: 'Mixed media on paper',
       images: [{ file: 'happy-birds-sad-city.webp', aspect: 1.202 }]
     },
     {
       id: 'happy-birds-sad-city-2',
       label: 'Happy Birds, Sad City No. 2',
+      frame: happyBirdsFrame,
       medium: 'Mixed media',
       images: [{ file: 'happy-birds-sad-city-2.webp', aspect: 1.213 }]
     },
     {
       id: 'happy-birds-sad-city-3',
       label: 'Happy Birds, Sad City No. 3',
+      frame: happyBirdsFrame,
       medium: 'Mixed media',
       images: [{ file: 'happy-birds-sad-city-3.webp', aspect: 1.105 }]
     },
     {
       id: 'happy-birds-sad-city-ghost',
       label: 'Happy Birds, Sad City: Ghost',
+      frame: happyBirdsFrame,
       year: '2020', medium: 'Monoprint and water-soluble wax pastel on Arches paper', dimensions: '14 × 16 in',
       images: [{ file: 'happy-birds-sad-city-ghost.webp', aspect: 1.170 }]
     },

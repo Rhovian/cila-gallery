@@ -4,6 +4,7 @@
 
 import { collections } from '~/content';
 import { imageUrl, worksOf } from '~/content/catalogue';
+import { frameStyle } from '~/content/framing';
 import { inquiry } from '~/content/inquiry';
 
 const MAX_ZOOM = 6;
@@ -38,8 +39,8 @@ let [scale, x, y] = [1, 0, 0];
 
 /** Accepts a work's ID or that of one of its photographs. */
 function find(id: string): Position | null {
-  const work = works.findIndex((w) => w.id === id || w.views.some((v) => v.artwork === id));
-  return work < 0 ? null : { work, view: Math.max(0, works[work]!.views.findIndex((v) => v.artwork === id)) };
+  const work = works.findIndex((w) => w.id === id || w.views.some((v) => v.artwork.id === id));
+  return work < 0 ? null : { work, view: Math.max(0, works[work]!.views.findIndex((v) => v.artwork.id === id)) };
 }
 const inUrl = () => find(decodeURIComponent(location.hash.slice(1)));
 const work = () => works[at.work]!;
@@ -121,10 +122,11 @@ function leave() {
 
 function showView() {
   const { title, views } = work();
+  const { artwork, image } = view();
   img.removeAttribute('src'); // or the last picture stays, stretched, until this one loads
-  img.src = imageUrl(collection, view().image);
+  img.src = imageUrl(collection, image);
   img.alt = title + (at.view ? ', second angle' : '');
-  frame.style.setProperty('--ratio', String(view().image.aspect));
+  frame.style.cssText = `--ratio:${image.aspect};${frameStyle(artwork, image)}`;
   $('angle').hidden = views.length < 2;
   $('angle').textContent = at.view ? 'View first angle' : 'View second angle';
 }
@@ -158,7 +160,7 @@ function step(by: 1 | -1) {
 
 /** Where the picture came from, if that is on screen. */
 function origin(): DOMRect | undefined {
-  const r = source?.artwork === view().artwork ? source.rect() : undefined;
+  const r = source?.artwork === view().artwork.id ? source.rect() : undefined;
   return r && r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth ? r : undefined;
 }
 
@@ -220,7 +222,7 @@ export const viewer = {
   /** The artwork named in this page's URL, if any. */
   linked(): string | undefined {
     const position = inUrl();
-    return position ? works[position.work]!.views[position.view]!.artwork : undefined;
+    return position ? works[position.work]!.views[position.view]!.artwork.id : undefined;
   }
 };
 

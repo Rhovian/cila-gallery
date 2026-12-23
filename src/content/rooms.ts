@@ -9,7 +9,7 @@ export const roomOne: Room = {
     { group: 'flying-over-the-helicoide' },
     { artwork: 'flying-over-the-jails' },
     { artwork: 'spirit-of-liberty' },
-    { group: 'happy-birds-sad-city' },
+    { group: 'happy-birds-sad-city', columns: 2 },
     { artwork: 'sad-birds-sad-city' },
     { group: 'the-guacamaya-thinker' },
     { artwork: 'lines-of-hope' },

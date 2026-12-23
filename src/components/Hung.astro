@@ -1,6 +1,7 @@
 ---
 import type { Artwork, Collection } from '~/types';
 import { nameOf, surfacesOf } from '~/content/catalogue';
+import { frameStyle } from '~/content/framing';
 import Painting from './Painting.astro';
 
 interface Props {
@@ -14,7 +15,7 @@ const credit = [artwork.medium, artwork.dimensions, artwork.year].filter(Boolean
 
 {surfacesOf(artwork).map(({ image, panel }) => (
   <figure style={`--aspect:${image.aspect}`}>
-    <div class="space"><Painting collection={collection} image={image} alt={nameOf(artwork, panel)} lazy={lazy} /></div>
+    <div class="space"><Painting collection={collection} image={image} framing={frameStyle(artwork, image)} alt={nameOf(artwork, panel)} lazy={lazy} /></div>
     <figcaption>
       <div class="font-serif text-xl leading-tight">{nameOf(artwork, panel)}</div>
       {credit && <div class="mt-1 font-sans text-[12px] text-ink-600">{credit}</div>}
