@@ -4,8 +4,8 @@ Images live in one folder per collection, `public/paintings/<collection-id>/`. A
 
 ## Requirements
 
-- **Format:** WebP, sRGB
-- **Size:** 1200–2000px on the long edge
+- **Format:** WebP or JPEG, sRGB
+- **Size:** 1200–2500px on the long edge. Some Past Works are smaller because the artist's site has no larger file
 - **Crop:** to the painting itself, in its true proportions
 - **Name:** kebab-case after the artwork, e.g. `flying-over-the-jails.webp`, with a suffix for group members or panels, e.g. `happy-birds-sad-city-ghost.webp`
 

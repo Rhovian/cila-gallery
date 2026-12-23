@@ -1,0 +1,32 @@
+---
+import Base from './Base.astro';
+import SiteNav from '~/components/SiteNav.astro';
+
+interface Props {
+  title: string;
+}
+---
+
+<Base title={Astro.props.title}>
+  <main class="wall flex min-h-screen flex-col text-ink-800">
+    <SiteNav current="gallery" />
+    <slot />
+    <footer
+      class="mt-auto flex flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-8 font-sans text-[11px] uppercase tracking-wider text-ink-600 md:px-[3.6vw]"
+    >
+      <div>CILA · Carolina Amat · Estudio 2025</div>
+      <a href="/contact">Contact</a>
+    </footer>
+  </main>
+</Base>
+
+<style>
+  /* Plaster in daylight from a window at the upper left. */
+  .wall {
+    overflow-x: clip; /* a painting near the side can swing past it */
+    background:
+      radial-gradient(120vmax 90vmax at 18% -8vmax, rgb(255 253 247 / 0.75), transparent 70%) no-repeat,
+      linear-gradient(105deg, transparent 45%, rgb(120 98 66 / 0.1)) no-repeat,
+      url('/textures/plaster.webp') 0 0 / 640px;
+  }
+</style>

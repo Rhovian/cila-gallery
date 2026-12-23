@@ -1,5 +1,18 @@
 # Gallery walkthrough
 
+## Exhibition and artwork viewer
+
+Run on 23 December 2026 with headless Chromium (software WebGL) against the production build, at 1440 × 900, 390 × 844, 768 × 1024, 320 × 568 and 844 × 390, the last three with reduced motion. Physical phones and other browsers were not tested. Where this differs from the earlier run below, this is current.
+
+- The Venezuela Impressions page shows 16 works and 17 pictures. Each has an address, `/gallery/venezuela-impressions#<work-id>`, that opens it.
+- In the viewer: arrows and swipes change works, tap, wheel and pinch zoom, and Escape leaves the zoom before the viewer. Back also closes it.
+- All 17 paintings in the room can be opened. A click on a close-up opens it, where it used to pull back. Closing with Escape or Back returns to the same scroll, label and keyboard focus, and with reduced motion to an identical picture.
+- Focusing a painting before any scrolling removes the "Scroll to enter" hint at once. No hint overlaps the words or actions in any frame.
+- The room's back link leads to its collection. `/gallery#<collection-id>` leads to the collection's page.
+- Labels read "Happy Birds, Sad City: Ghost" and "Freedom? No. 2", and now include year, medium and dimensions.
+
+## Tour refactor
+
 Run on 22 December 2026 with headless Chromium (software WebGL) against the production build, and compared with commit `8e57211`. Physical phones, touch scrolling and other browsers were not tested.
 
 ## Compared with the baseline

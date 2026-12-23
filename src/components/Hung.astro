@@ -1,0 +1,28 @@
+---
+import type { Artwork, Collection } from '~/types';
+import { nameOf, surfacesOf } from '~/content/catalogue';
+import Painting from './Painting.astro';
+
+interface Props {
+  collection: Collection;
+  artwork: Artwork;
+  lazy?: boolean;
+}
+const { collection, artwork, lazy } = Astro.props;
+const credit = [artwork.medium, artwork.dimensions, artwork.year].filter(Boolean).join(', ');
+---
+
+{surfacesOf(artwork).map(({ image, panel }) => (
+  <figure style={`--aspect:${image.aspect}`}>
+    <div class="space"><Painting collection={collection} image={image} alt={nameOf(artwork, panel)} lazy={lazy} /></div>
+    <figcaption>
+      <div class="font-serif text-xl leading-tight">{nameOf(artwork, panel)}</div>
+      {credit && <div class="mt-1 font-sans text-[12px] text-ink-600">{credit}</div>}
+    </figcaption>
+  </figure>
+))}
+
+<style>
+  figure { min-width: 0; }
+  figcaption { margin-top: 1.6rem; text-wrap: balance; }
+</style>

@@ -1,0 +1,29 @@
+---
+import type { ArtworkImage, Collection } from '~/types';
+import { imageUrl } from '~/content/catalogue';
+
+// A stretched canvas on the wall, in daylight from the upper left.
+interface Props {
+  collection: Collection;
+  image: ArtworkImage;
+  alt: string;
+  lazy?: boolean;
+}
+const { collection, image, alt, lazy } = Astro.props;
+---
+
+<div class="painting" style={`--aspect:${image.aspect}`}>
+  <i class="ambient"></i>
+  <i class="cast"></i>
+  <i class="contact"></i>
+  <img src={imageUrl(collection, image)} alt={alt} loading={lazy ? 'lazy' : 'eager'} />
+</div>
+
+<style>
+  .painting { position: relative; aspect-ratio: var(--aspect); }
+  i, img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  img { background: #e6decf; /* bare canvas until it loads */ }
+  .contact { transform: translate(2px, 4.5px); background: rgb(46 34 20 / 0.55); filter: blur(3px); }
+  .cast { transform: translate(6px, 12.5px); background: rgb(62 47 28 / 0.34); filter: blur(11px); }
+  .ambient { transform: translate(11px, 24.5px); background: rgb(82 64 40 / 0.24); filter: blur(34px); }
+</style>

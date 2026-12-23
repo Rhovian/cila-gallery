@@ -1,6 +1,7 @@
 ---
 import Base from '~/layouts/Base.astro';
 import GalleryRoom from '~/components/GalleryRoom.vue';
+import Viewer from '~/components/Viewer.astro';
 import { rooms } from '~/content';
 import { layoutRoom } from '~/gallery/layout';
 import { planTour } from '~/gallery/tour';
@@ -19,4 +20,5 @@ planTour(layout, 'mobile');
 <Base title={`Room ${room.number} · ${room.collection.title} — CILA`}>
   <!-- client:only because three.js + ScrollTrigger require the browser. -->
   <GalleryRoom client:only="vue" roomId={room.id} />
+  <Viewer collection={room.collection} />
 </Base>

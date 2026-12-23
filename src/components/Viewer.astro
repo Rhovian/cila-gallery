@@ -1,0 +1,188 @@
+---
+// The artwork viewer's markup, once per page. ~/gallery/viewer fills and controls it.
+// Its words are those of the Venezuela Impressions fundraiser.
+import type { Collection } from '~/types';
+
+interface Props {
+  collection: Collection;
+}
+const { collection } = Astro.props;
+---
+
+<dialog id="viewer" aria-labelledby="name" data-collection={collection.id}>
+  <div class="paper"></div>
+  <div class="steps">
+    <button id="close"><b>×</b>Back</button>
+    <div>
+      <button id="prev" aria-label="Previous work"><b>←</b></button>
+      <span id="position"></span>
+      <button id="next" aria-label="Next work"><b>→</b></button>
+    </div>
+  </div>
+  <div class="sheet">
+    <div>
+      <div id="stage"><div id="frame"><img draggable="false" alt="" /></div></div>
+      <div class="tools"><button id="inspect">Look closer</button><button id="angle"></button></div>
+    </div>
+    <div class="about">
+      <small>{collection.title}</small>
+      <h2 id="name" tabindex="-1" autofocus></h2>
+      <p id="story"></p>
+      <div id="spec"></div>
+      <div class="acts"><a id="mail">Inquire about this work</a><button id="share">Copy link</button></div>
+      <p class="note" id="copied" role="status"></p>
+      <p class="note">Ask Carolina about availability, shipping and how this sale supports children in Venezuela.</p>
+    </div>
+  </div>
+  <div class="zoom">
+    <button id="less" aria-label="Zoom out">−</button>
+    <button id="more" aria-label="Zoom in">+</button>
+    <button id="done" aria-label="Close enlarged image">×</button>
+  </div>
+</dialog>
+
+<style>
+  :global(html.viewing) { overflow: hidden; }
+  #viewer {
+    --ink: #292622;
+    --soft: #5a544c;
+    --edge: #432c1838;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: 400 20px/1.3 'Cormorant Garamond', Georgia, serif;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+  #viewer::backdrop { background: none; }
+  #viewer button { font: inherit; letter-spacing: inherit; touch-action: manipulation; }
+  #viewer :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  #viewer [hidden] { display: none; }
+  #viewer .paper {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(107deg, #fffdf7aa, #f5f1e62b), url('/textures/plaster.webp') 0 0/640px, #faf8f4;
+  }
+  #viewer :is(.paper,.steps,.about,.tools) { opacity: 0; transition: opacity .45s; }
+  #viewer.shown :is(.paper,.steps,.about,.tools) { opacity: 1; }
+  #viewer :is(.steps,.tools,.acts,small) { font: 500 13px/1.4 Inter, sans-serif; letter-spacing: .03em; }
+  #viewer .steps {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 68px;
+    padding: 0 4vw;
+  }
+  #viewer .steps button { min-width: 44px; height: 44px; }
+  #viewer .steps button b {
+    font: 26px/1 'Cormorant Garamond', serif;
+    vertical-align: -.12em;
+    margin-right: .35em;
+  }
+  #viewer .steps div { display: flex; align-items: center; gap: 8px; }
+  #viewer .sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 5vw;
+    min-height: calc(100dvh - 68px);
+    padding: 1vw 5vw 4vw;
+  }
+  #stage {
+    display: grid;
+    place-items: center;
+    position: relative;
+    z-index: 2;
+    touch-action: pan-y;
+    cursor: zoom-in;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #frame { width: min(100%, 76dvh*var(--ratio)); aspect-ratio: var(--ratio); }
+  #frame img {
+    width: 100%;
+    height: 100%;
+    background: #e6decf; /* bare canvas until it loads */
+    box-shadow: 1px 3px 4px #27190763, 5px 9px 16px #3b281434, 10px 21px 36px #56351424;
+    -webkit-user-drag: none;
+  }
+  #viewer .tools { display: flex; justify-content: center; gap: 2.4em; margin-top: 1.8em; color: var(--soft); }
+  #viewer :is(.tools,.acts) :is(a,button):not([hidden]) {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+  #viewer h2 {
+    font-size: clamp(34px, 3.7vw, 76px);
+    letter-spacing: -.035em;
+    line-height: 1;
+    margin: .35em 0 .5em;
+    text-wrap: balance;
+  }
+  #name:focus-visible { outline: none !important; }
+  #story { font-size: clamp(20px, 1.5vw, 28px); line-height: 1.35; margin-bottom: 1.3em; text-wrap: pretty; }
+  #spec { font: 400 14px/1.6 Inter, sans-serif; color: var(--soft); }
+  #viewer .acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 2em;
+    margin-top: 1.4em;
+    padding-top: .7em;
+    border-top: 1px solid var(--edge);
+  }
+  #viewer .note { font: 400 13px/1.6 Inter, sans-serif; color: var(--soft); }
+  #viewer .zoom { display: none; }
+  #viewer.inspect { overflow: hidden; }
+  #viewer.inspect #stage {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    background: #191814;
+    touch-action: none;
+    cursor: grab;
+    overflow: hidden;
+  }
+  #viewer.inspect #stage:active { cursor: grabbing; }
+  #viewer.inspect #frame { width: min(100vw, 100dvh*var(--ratio)); }
+  #viewer.inspect #frame img { box-shadow: none; }
+  #viewer.inspect .zoom {
+    display: flex;
+    gap: 1px;
+    position: fixed;
+    z-index: 4;
+    right: 20px;
+    top: 20px;
+    background: #0003;
+  }
+  #viewer.inspect .zoom button { width: 46px; height: 46px; background: #faf8f4; font: 24px/1 Arial; }
+  @media (max-aspect-ratio: 1/1), (max-width: 760px) {
+    #viewer .steps { height: 58px; }
+    #viewer .sheet {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      align-content: start;
+      gap: 10px;
+      min-height: 0;
+      padding: 6px 6vw 40px;
+    }
+    #frame { width: min(100%, 54dvh*var(--ratio)); }
+    #viewer .tools { margin-top: .7em; }
+    #viewer h2 { font-size: clamp(32px, 8.6vw, 60px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #viewer :global(*) { transition: none !important; }
+  }
+</style>

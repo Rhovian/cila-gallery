@@ -1,0 +1,56 @@
+---
+// One work on the Venezuela Impressions page. Its pictures open in the viewer.
+import type { Collection } from '~/types';
+import { imageUrl, worksOf } from '~/content/catalogue';
+import { inquiry } from '~/content/inquiry';
+
+interface Props {
+  collection: Collection;
+  id: string;
+}
+const { collection, id } = Astro.props;
+const { title, artwork, views } = worksOf(collection).find((w) => w.id === id)!;
+---
+
+<figure class="piece" data-work={id} style={`--ratio:${views[0]!.image.aspect}`}>
+  <div class="views">
+    {views.map(({ artwork, image }, i) => (
+      <a class="art" href={`#${id}`} data-view={artwork} style={`--ratio:${image.aspect}`}>
+        <img loading="lazy" src={imageUrl(collection, image)} alt={title + (i ? ', second angle' : '')} />
+      </a>
+    ))}
+  </div>
+  <figcaption class="cap">
+    <div>
+      <a class="title" href={`#${id}`} data-view={views[0]!.artwork}>{title}</a>
+      <p class="meta">{[artwork.medium, artwork.year].filter(Boolean).join(' · ')}</p>
+    </div>
+    <a class="inquire" href={inquiry(title)} aria-label={`Inquire about ${title}`}>Inquire</a>
+  </figcaption>
+</figure>
+
+<style>
+  .views { display: flex; gap: 2vw; }
+  .art { display: block; flex: calc(var(--ratio)*10); min-width: 0; cursor: zoom-in; }
+  .art img {
+    background: #e6decf; /* bare canvas until it loads */
+    width: 100%;
+    aspect-ratio: var(--ratio);
+    box-shadow: 1px 3px 4px #27190763, 5px 9px 16px #3b281434, 10px 21px 36px #56351424;
+    transition: translate .5s;
+  }
+  @media (hover: hover) {
+    .art:hover img { translate: 0 -5px; }
+  }
+  .cap { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; margin-top: 1.2em; }
+  .title { display: block; font-size: clamp(21px, 1.8vw, 38px); letter-spacing: -.02em; line-height: 1.08; }
+  .title:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  .meta,.inquire { font: 400 clamp(12px, .92vw, 16px)/1.55 var(--sans); color: var(--soft); }
+  .meta { margin-top: 6px; }
+  .inquire {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+    padding: 8px 0;
+  }
+</style>

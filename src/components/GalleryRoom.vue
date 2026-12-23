@@ -31,25 +31,26 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="containerRef" class="relative h-screen w-full overflow-hidden bg-gallery-deep">
+  <div ref="containerRef" class="room relative h-screen w-full overflow-hidden bg-gallery-deep">
     <canvas ref="canvasRef" class="absolute inset-0 block h-full w-full cursor-pointer"></canvas>
 
+    <div class="scrim"></div>
     <ProgressBar />
 
     <div class="pointer-events-none absolute left-4 top-4 z-10 flex flex-col gap-2 md:left-8 md:top-6">
       <a
-        href="/gallery"
-        class="pointer-events-auto font-sans text-[11px] uppercase tracking-widest text-cream-100/70 transition-colors hover:text-cream-100"
+        :href="`/gallery/${room.collection.id}#works`"
+        class="pointer-events-auto font-sans text-[11px] uppercase tracking-widest text-cream-100"
       >
-        ← Works
+        ← {{ room.collection.title }}
       </a>
-      <div class="font-sans text-[11px] uppercase tracking-widest text-cream-100/50">
-        Room {{ room.number }} · {{ room.collection.title }}
+      <div class="font-sans text-[11px] uppercase tracking-widest text-cream-100">
+        Room {{ room.number }}
       </div>
     </div>
 
     <ScrollHint />
-    <GalleryOverlay />
+    <GalleryOverlay @focus="handle?.focus($event)" @view="handle?.view($event)" />
 
     <Transition
       enter-active-class="transition-opacity duration-500"
@@ -59,10 +60,32 @@ onUnmounted(() => {
     >
       <div
         v-if="galleryState.focused"
-        class="pointer-events-none absolute bottom-8 left-1/2 z-10 -translate-x-1/2 font-sans text-[11px] uppercase tracking-widest text-cream-100/55"
+        class="hint pointer-events-none absolute bottom-8 left-1/2 z-10 -translate-x-1/2 font-sans text-[11px] uppercase tracking-widest text-cream-100"
       >
         Scroll or click away to return
       </div>
     </Transition>
   </div>
 </template>
+
+<style>
+/* Shade behind the words, clear of the art. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(#0f0d09b8, transparent 100px),
+    radial-gradient(ellipse 640px 400px at 0 100%, #0f0d09f2 25%, #0f0d09a8 58%, transparent),
+    linear-gradient(to top, #0f0d09b0, transparent 90px);
+}
+@media (max-width: 767px) {
+  .scrim { background: linear-gradient(#0f0d09b8, transparent 90px), linear-gradient(to top, #0f0d09cc 60px, transparent 160px); }
+}
+@media (max-height: 560px) {
+  .hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room * { transition: none !important; animation: none !important; }
+}
+</style>

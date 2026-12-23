@@ -6,9 +6,15 @@ import * as THREE from 'three';
 import { buildRoom, hangDisplay, createSceneResources, disposeSceneResources } from './scene';
 import { layoutRoom, type Surface } from './layout';
 import { setupCameraChoreography } from './choreography';
+import { galleryState } from './state';
+import { viewer } from './viewer';
 import type { ResolvedRoom } from '~/types';
 
 export interface GalleryHandle {
+  /** Walk up to a painting. */
+  focus(id: string): void;
+  /** Open a painting in the artwork viewer, over the room. */
+  view(id: string): void;
   destroy(): void;
 }
 
@@ -56,41 +62,76 @@ export function initGallery(
   };
   resize();
   const tour = setupCameraChoreography(camera, layout, scrollContainer, currentMode());
+  let paused = false;
   const ro = new ResizeObserver(() => {
     resize();
     tour.resize(currentMode());
+    if (paused) renderer.render(scene, camera); // resizing cleared the canvas
   });
   ro.observe(canvas);
 
   // Click a painting → glide in to it; click anywhere else (or press Esc, or
-  // scroll — handled in choreography) → pull back out. Not on phones, where the
-  // tour already fits each painting to the screen.
+  // scroll — handled in choreography) → pull back out. On phones the
+  // tour already fits each painting to the screen. Clicking a close-up opens it
+  // in the viewer.
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const onClick = (e: MouseEvent) => {
-    if (phone.matches) return;
     const rect = canvas.getBoundingClientRect();
     ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(ndc, camera);
     const hit = raycaster.intersectObjects(paintings, false)[0];
-    tour.focus((hit?.object.userData.surface as Surface | undefined) ?? null);
+    const surface = (hit?.object.userData.surface as Surface | undefined) ?? null;
+    if (surface && tour.isCloseUp(surface)) view(surface.artwork.id);
+    else tour.focus(surface);
   };
+  const meshOf = (id: string) => paintings.find((p) => (p.userData.surface as Surface).artwork.id === id)!;
+  /** Where a painting appears on screen. */
+  const rectOf = (mesh: THREE.Mesh): DOMRect => {
+    const box = canvas.getBoundingClientRect();
+    const corners = [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]].map(([x, y]) => {
+      const p = mesh.localToWorld(new THREE.Vector3(x, y, 0)).project(camera);
+      return [box.left + ((p.x + 1) / 2) * box.width, box.top + ((1 - p.y) / 2) * box.height] as const;
+    });
+    const xs = corners.map((c) => c[0]);
+    const ys = corners.map((c) => c[1]);
+    const [left, top] = [Math.min(...xs), Math.min(...ys)];
+    return new DOMRect(left, top, Math.max(...xs) - left, Math.max(...ys) - top);
+  };
+  // The room holds still behind the viewer, so closing it returns to the same view.
+  const view = (id: string) =>
+    viewer.open(id, () => rectOf(meshOf(id)), (open) => { paused = open; });
+  const focus = (id: string) => tour.focus(meshOf(id).userData.surface as Surface);
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Escape') tour.focus(null);
   };
   canvas.addEventListener('click', onClick);
   window.addEventListener('keydown', onKeyDown);
 
+  const plaques = scene.getObjectsByProperty('name', 'plaque');
   let rafId = 0;
   const tick = () => {
-    tour.update();
-    renderer.render(scene, camera);
+    if (!paused) {
+      tour.update();
+      // The overlay carries the words in a close-up; the plaque would sit behind it.
+      for (const plaque of plaques) plaque.visible = !galleryState.focused;
+      renderer.render(scene, camera);
+    }
     rafId = requestAnimationFrame(tick);
   };
   tick();
 
+  // A shared link to an artwork opens it over its place in the room.
+  const shared = viewer.linked();
+  if (shared) {
+    focus(shared);
+    view(shared);
+  }
+
   return {
+    focus,
+    view,
     destroy() {
       cancelAnimationFrame(rafId);
       canvas.removeEventListener('click', onClick);

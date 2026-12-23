@@ -1,197 +1,136 @@
 ---
+import '~/styles/opening.css';
 import Base from '~/layouts/Base.astro';
 import SiteNav from '~/components/SiteNav.astro';
-import { collections, rooms } from '~/content';
-import { coverOf } from '~/content/catalogue';
+import { collections } from '~/content';
+import { coverOf, imageUrl } from '~/content/catalogue';
 import { checkImageFiles } from '~/content/files.mjs';
 
 await Promise.all(collections.map(checkImageFiles));
 ---
 
 <Base title="Works — CILA">
-  <main class="min-h-screen">
+  <main>
     <SiteNav current="gallery" />
-
-    <section
-      data-works
-      data-state="grid"
-      class="mx-auto max-w-5xl px-6 py-16 md:px-10 md:py-24"
-    >
-      <header data-grid-header>
-        <h1 class="font-serif text-5xl font-normal leading-[1.05] tracking-tight md:text-6xl">
-          Works
-        </h1>
-        <p class="mt-5 font-serif text-[18px] italic leading-relaxed text-ink-600">
-          Paintings by Carolina Amat, gathered by collection.
-        </p>
-      </header>
-
-      <div
-        data-grid
-        class="mt-12 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
-      >
-        {collections.map((c) => {
-          const cover = coverOf(c);
-          const itsRooms = rooms.filter((r) => r.collection === c);
-          const roomNumbers = itsRooms.map((r) => `Room ${r.number}`).join(' · ');
-          const paragraphs = (c.statement ?? '')
-            .split(/\n\s*\n/)
-            .map((p) => p.trim())
-            .filter(Boolean);
-          return (
-            <article data-card data-collection-id={c.id}>
-              <a
-                data-expand
-                href={`#${c.id}`}
-                aria-expanded="false"
-                aria-controls={`detail-${c.id}`}
-                class="group block"
-              >
-                <div class="aspect-[4/3] overflow-hidden rounded-sm bg-cream-200">
-                  <img
-                    src={cover.src}
-                    alt={cover.alt}
-                    loading="lazy"
-                    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                </div>
-                <div class="mt-4 font-sans text-[11px] uppercase tracking-widest text-ink-500">
-                  {roomNumbers}
-                </div>
-                <div class="mt-1 font-serif text-2xl italic text-ink-800">{c.title}</div>
-                <div class="mt-2 font-sans text-[12px] uppercase tracking-wider text-ink-500 transition-colors group-hover:text-ink-700">
-                  View collection →
-                </div>
-              </a>
-
-              <div id={`detail-${c.id}`} data-detail hidden>
-                <a
-                  data-collapse
-                  href="/gallery"
-                  class="font-sans text-[11px] uppercase tracking-widest text-ink-500 hover:text-ink-700"
-                >
-                  ← All works
-                </a>
-
-                <div class="mt-10 font-sans text-[11px] uppercase tracking-widest text-ink-500">
-                  {roomNumbers}
-                </div>
-                <h2 class="mt-3 font-serif text-5xl font-normal leading-[1.05] tracking-tight md:text-6xl">
-                  {c.title}
-                </h2>
-                <p class="mt-6 max-w-2xl font-serif text-[18px] italic leading-relaxed text-ink-600">
-                  {c.description}
-                </p>
-
-                {paragraphs.length > 0 && (
-                  <div class="mt-12 max-w-2xl border-t border-ink-800/10 pt-10">
-                    <div class="mb-5 font-sans text-[11px] uppercase tracking-widest text-ink-500">
-                      Artist statement
-                    </div>
-                    <div class="space-y-5 font-serif text-[17px] leading-relaxed text-ink-700">
-                      {paragraphs.map((p) => <p>{p}</p>)}
-                    </div>
-                  </div>
-                )}
-
-                <div class="mt-14 flex flex-wrap gap-4">
-                  {itsRooms.map((r) => (
-                    <a
-                      href={`/gallery/${r.id}/room`}
-                      class="rounded-sm bg-ink-800 px-7 py-3.5 font-sans text-[13px] uppercase tracking-wider text-cream-50 transition-colors hover:bg-ink-700"
-                    >
-                      Enter Room {r.number} →
-                    </a>
-                  ))}
-                </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-    </section>
-
-    <footer
-      class="flex items-center justify-between border-t border-ink-800/10 px-6 py-8 font-sans text-[11px] uppercase tracking-wider text-ink-500 md:px-10"
-    >
-      <div>CILA · Carolina Amat · Estudio 2025</div>
-      <div class="flex gap-6">
-        <a href="#">Instagram</a>
-        <a href="/contact">Contact</a>
-      </div>
-    </footer>
+    <h1 class="sr-only">Works</h1>
+    <div class="works">
+      {collections.map((c) => {
+        const { image, alt } = coverOf(c);
+        const [, name, kind] = c.title.match(/^(.*?)(?: (Impressions))?$/)!;
+        return (
+          <a id={c.id} href={`/gallery/${c.id}`} data-work>
+            <div class="cover"><img src={imageUrl(c, image)} alt={alt} /></div>
+            <h2>
+              <span>{name} {kind && <em>{kind}</em>}</span>
+              <svg viewBox="0 0 56 16" aria-hidden="true"><path d="M0 8h55M47 0l8 8-8 8" /></svg>
+            </h2>
+          </a>
+        );
+      })}
+    </div>
   </main>
 </Base>
 
 <style>
-  /* Expanded mode: collapse the grid to a single article and swap each card's
-     trigger for its detail block. Grid mode (the default) uses the Tailwind
-     utilities on the markup. */
-  [data-works][data-state='expanded'] [data-grid-header] { display: none; }
-  [data-works][data-state='expanded'] [data-grid] {
-    display: block;
-    margin-top: 0;
+  main { --ease: cubic-bezier(0.2, 0.75, 0.2, 1); display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+  .works { flex: 1; min-height: 0; display: flex; overflow: hidden; color: #fffbf3; }
+  a[data-work] {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    isolation: isolate;
+    margin-right: -1px; /* or a hairline shows between panels that end mid-pixel */
+    transition: flex-grow 1s var(--ease);
   }
-  [data-works][data-state='expanded'] [data-card]:not(.is-active) { display: none; }
-  [data-works][data-state='expanded'] [data-card].is-active [data-expand] { display: none; }
-  [data-works][data-state='expanded'] [data-card].is-active [data-detail] { display: block; }
+  .cover, a[data-work]::after { position: absolute; inset: -1px; z-index: -1; overflow: hidden; }
+  a[data-work]::after {
+    content: '';
+    background: linear-gradient(transparent 57%, rgb(13 16 23 / 0.08) 67%, rgb(16 16 21 / 0.6) 91%, rgb(14 14 18 / 0.68));
+  }
+  /* The crop: centred on --fx, --fy, and scaled by --zoom about --ox, --oy. The pointer shifts it by --tx, --ty. */
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--fx, 50%) var(--fy, 50%);
+    transform-origin: var(--ox, 50%) var(--oy, 50%);
+    transform: translate(var(--tx, 0%), var(--ty, 0%)) scale(var(--zoom, 1));
+    transition: transform 1.65s var(--ease);
+  }
+  /* Chosen for each current cover, first for columns and then for bands. */
+  #venezuela-impressions .cover { view-transition-name: venezuela; }
+  #oman-impressions { --fx: 14%; --fy: 38%; }
+  #past-works { --fx: 8%; }
+
+  h2 {
+    position: absolute;
+    inset: auto 2.45vw max(3vw, 4.5vh);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 4.95vw;
+    line-height: 0.9;
+    letter-spacing: -0.038em;
+    transition: font-size 0.9s var(--ease);
+  }
+  em { display: block; }
+  svg {
+    flex: none;
+    width: 0.78em;
+    margin-bottom: 0.1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.25;
+    overflow: visible;
+    transition: transform 0.6s var(--ease);
+  }
+  a:is(:hover, :focus-visible) svg { transform: translateX(0.18em); }
+  a[data-work]:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+
+  @media (hover: hover) and (min-aspect-ratio: 1) and (prefers-reduced-motion: no-preference) {
+    a:is(:hover, :focus-visible) { flex-grow: 1.46; }
+    .works:has(a:is(:hover, :focus-visible)) a:not(:hover, :focus-visible) h2 { font-size: 4.22vw; }
+    a:is(:hover, :focus-visible) img { --zoom: 1.055; transition-duration: 1.35s; }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .works { flex-direction: column; }
+    a[data-work] { min-height: 0; margin: 0 0 -1px; }
+    a[data-work]::after { background: linear-gradient(transparent 43%, rgb(18 15 19 / 0.04) 54%, rgb(16 15 22 / 0.67)); }
+    #venezuela-impressions { --fy: 4%; }
+    #past-works { --zoom: 1.145; --ox: 0%; --oy: 15%; } /* past the wall at its top right */
+    h2 { inset: auto 6vw 2.7vh; font-size: min(8.45vw, 7.4vh); line-height: 1; }
+    em { display: inline; }
+    svg { width: 1.05em; margin-bottom: 0.23em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    a[data-work], h2, img, svg { transition: none; }
+  }
 </style>
 
 <script>
-  const root = document.querySelector<HTMLElement>('[data-works]');
-  if (root) {
-    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-card]'));
-    const cardById = new Map(cards.map((c) => [c.dataset.collectionId!, c] as const));
+  import '~/gallery/opening';
 
-    function apply(active: HTMLElement | null): void {
-      const update = () => {
-        for (const c of cards) {
-          c.classList.toggle('is-active', c === active);
-          c.querySelector('[data-expand]')?.setAttribute('aria-expanded', String(c === active));
-        }
-        root!.setAttribute('data-state', active ? 'expanded' : 'grid');
-      };
-      // Smooth crossfade where supported; a hard swap everywhere else is fine.
-      const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-      if (typeof doc.startViewTransition === 'function') doc.startViewTransition(update);
-      else update();
-    }
-
-    function expandFromHash(): void {
-      const id = window.location.hash.replace(/^#/, '');
-      apply(id ? cardById.get(id) ?? null : null);
-    }
-
-    root.addEventListener('click', (e) => {
-      const expand = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-expand]');
-      if (expand) {
-        const card = expand.closest<HTMLElement>('[data-card]');
-        const id = card?.dataset.collectionId;
-        if (!id) return;
-        e.preventDefault();
-        window.history.pushState({ expanded: id }, '', `#${id}`);
-        apply(card!);
-        // Land at the top of the article so the detail reads cleanly.
-        window.scrollTo({ top: 0, behavior: 'auto' });
-        return;
-      }
-      const collapse = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-collapse]');
-      if (collapse) {
-        e.preventDefault();
-        // If we got into the expanded state via expand(), undo via back() so
-        // we don't pile up history entries. Otherwise (direct hash URL), just
-        // strip the hash in place.
-        const state = window.history.state as { expanded?: string } | null;
-        if (state?.expanded) {
-          window.history.back();
-        } else {
-          window.history.replaceState(null, '', window.location.pathname);
-          apply(null);
-        }
-      }
+  const moves = window.matchMedia('(hover: hover) and (min-aspect-ratio: 1) and (prefers-reduced-motion: no-preference)');
+  for (const work of document.querySelectorAll<HTMLElement>('[data-work]')) {
+    work.addEventListener('pointermove', (e) => {
+      if (!moves.matches || e.pointerType === 'touch') return;
+      const box = work.getBoundingClientRect();
+      work.style.setProperty('--tx', `${(0.5 - (e.clientX - box.left) / box.width) * 3}%`);
+      work.style.setProperty('--ty', `${(0.5 - e.clientY / innerHeight) * 2.4}%`);
     });
-
-    window.addEventListener('popstate', expandFromHash);
-    expandFromHash();
+    work.addEventListener('pointerleave', () => {
+      work.style.removeProperty('--tx');
+      work.style.removeProperty('--ty');
+    });
   }
+
+  // Links to /gallery#<collection> used to open the collection in place.
+  const openFragment = () => {
+    const work = document.getElementById(location.hash.slice(1));
+    if (work instanceof HTMLAnchorElement) location.replace(work.href);
+  };
+  window.addEventListener('hashchange', openFragment);
+  openFragment();
 </script>

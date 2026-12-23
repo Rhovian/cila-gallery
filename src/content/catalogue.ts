@@ -32,9 +32,35 @@ export function nameOf({ title, label }: Artwork, panel?: Panel): string {
   return [title ?? label, panel?.label].filter(Boolean).join(' — ');
 }
 
-export function coverOf(collection: Collection): { src: string; alt: string } {
+/** A work as visitors count them. */
+export interface Work {
+  /** Its fragment in the collection's URL. */
+  id: string;
+  title: string;
+  artwork: Artwork;
+  story?: string;
+  views: { artwork: string; image: ArtworkImage }[];
+}
+
+/** One entry per artwork, and one for each group of `views`. */
+export function worksOf({ artworks, groups }: Collection): Work[] {
+  const works = artworks.map((artwork): Work => {
+    const group = groups.find((g) => g.artworks.includes(artwork.id));
+    const members = group?.views ? artworks.filter((a) => group.artworks.includes(a.id)) : [artwork];
+    return {
+      id: group?.views ? group.id : artwork.id,
+      title: group?.views ? group.title : nameOf(artwork),
+      artwork,
+      story: artwork.story ?? group?.story,
+      views: members.flatMap((a) => surfacesOf(a).map(({ image }) => ({ artwork: a.id, image })))
+    };
+  });
+  return works.filter((work, i) => works.findIndex((w) => w.id === work.id) === i);
+}
+
+export function coverOf(collection: Collection): { image: ArtworkImage; alt: string } {
   const artwork = collection.artworks.find((a) => a.id === collection.cover)!;
-  return { src: imageUrl(collection, surfacesOf(artwork)[0]!.image), alt: nameOf(artwork) };
+  return { image: surfacesOf(artwork)[0]!.image, alt: nameOf(artwork) };
 }
 
 function validateCollection({ id, artworks, groups, cover }: Collection): void {

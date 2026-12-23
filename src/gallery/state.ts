@@ -11,7 +11,9 @@ const initial = {
   /** True once the tour has left the entrance, by scrolling or a click. Drives scroll-hint dismissal. */
   hasScrolled: false,
   /** True while the camera is zoomed in on a clicked painting. */
-  focused: false
+  focused: false,
+  /** Artworks the visitor is standing in front of; empty while walking. `short` drops the group's title. */
+  choices: [] as { id: string; name: string; short: string }[]
 };
 
 const state = reactive({ ...initial });

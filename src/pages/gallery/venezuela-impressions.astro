@@ -1,0 +1,358 @@
+---
+import '~/styles/opening.css';
+import Viewer from '~/components/Viewer.astro';
+import Work from '~/components/Work.astro';
+import Base from '~/layouts/Base.astro';
+import { rooms } from '~/content';
+import { imageUrl } from '~/content/catalogue';
+import { inquiry } from '~/content/inquiry';
+import { venezuelaImpressions as collection } from '~/content/series/venezuela-impressions';
+
+const { artworks, groups, statement } = collection;
+const story = (id: string) => [...artworks, ...groups].find((a) => a.id === id)!.story;
+const spirit = artworks.find((a) => a.id === 'spirit-of-liberty')!.images![0]!;
+const room = `/gallery/${rooms.find((r) => r.collection === collection)!.id}/room`;
+---
+
+<Base title="Venezuela Impressions — CILA" description={collection.description}>
+  <div class="page">
+    <nav>
+      <a class="brand" href="/">CILA</a>
+      <div>
+        <a href="/gallery">Works</a>
+        <a href="#artist">Artist</a>
+        <a href="#cause">The cause</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </nav>
+    <main>
+      <section class="hero">
+        <div class="city"><img src={imageUrl(collection, spirit)} alt="Spirit of Liberty, detail" />
+        </div>
+        <div>
+          <p class="credit">An exhibition by Carolina Lauver Amat</p>
+          <h1>Venezuela <em>Impressions</em></h1>
+          <blockquote>“My heart has always remained with the people of Venezuela who continue to suffer.”</blockquote>
+          <p>Offered in support of children in Venezuela.</p>
+          <div class="enter">
+            <a class="button" href={room}>Walk through the 3D exhibition <svg viewBox="0 0 42 14" aria-hidden="true"><path d="M0 7h41M34 0l7 7-7 7"/></svg></a>
+            <a class="link" href="#works">See the works</a>
+          </div>
+        </div>
+      </section>
+      <section class="voice" id="statement">
+        <div>
+          <blockquote>“…glimmers of hope and resilience can still emerge for many Venezuelans.”</blockquote>
+        </div>
+        <div>
+          {statement!.split(/\n\s*\n/).map((p) => <p>{p}</p>)}
+          <p class="by">Carolina Lauver Amat, artist’s statement</p>
+        </div>
+        <div id="cause">
+          <h2>Supporting children in Venezuela</h2>
+          <div>
+            <p>Carolina is offering works from this series to raise funds for children in Venezuela. Contact her directly about availability, pricing, shipping and how your purchase contributes.</p>
+            <a class="link" href={inquiry()}>Ask about the fundraiser</a>
+          </div>
+        </div>
+      </section>
+      <section id="works" aria-label="The collection">
+        <div class="set">
+          <header>
+            <h2>Flying over the Helicoide</h2>
+            <p>{story('flying-over-the-helicoide')}</p>
+          </header>
+          <div class="row wide">
+            <Work collection={collection} id="flying-over-the-helicoide-1" />
+            <Work collection={collection} id="flying-over-the-helicoide-2" />
+          </div>
+        </div>
+        <div class="set alone right">
+          <Work collection={collection} id="flying-over-the-jails" />
+        </div>
+        <div class="set monument">
+          <div class="side">
+            <h2>Spirit of Liberty</h2>
+            <p>{story('spirit-of-liberty')}</p>
+          </div>
+          <Work collection={collection} id="spirit-of-liberty" />
+        </div>
+        <div class="set">
+          <header>
+            <h2>Happy Birds, Sad City</h2>
+            <p>{story('happy-birds-sad-city')}</p>
+          </header>
+          <div class="row">
+            <Work collection={collection} id="happy-birds-sad-city-1" />
+            <Work collection={collection} id="happy-birds-sad-city-2" />
+          </div>
+          <div class="row">
+            <Work collection={collection} id="happy-birds-sad-city-3" />
+            <Work collection={collection} id="happy-birds-sad-city-ghost" />
+          </div>
+        </div>
+        <div class="set row wide">
+          <Work collection={collection} id="sad-birds-sad-city" />
+          <Work collection={collection} id="lines-of-hope" />
+        </div>
+        <div class="set beside">
+          <div class="side">
+            <h2>The Guacamaya Thinker</h2>
+          </div>
+          <Work collection={collection} id="the-guacamaya-thinker" />
+        </div>
+        <div class="set row companions">
+          <Work collection={collection} id="contemplating" />
+          <Work collection={collection} id="waiting" />
+        </div>
+        <div class="set alone">
+          <Work collection={collection} id="freedom-night" />
+        </div>
+        <div class="set">
+          <header>
+            <h2>Freedom?</h2>
+            <p>{story('freedom-question')}</p>
+          </header>
+          <div class="row pair">
+            <Work collection={collection} id="freedom-question-1" />
+            <Work collection={collection} id="freedom-question-2" />
+          </div>
+        </div>
+      </section>
+      <section class="closing">
+        <div id="artist">
+          <h2>Carolina Lauver Amat</h2>
+          <p>In these works, Carolina returns to Caracas from a distance. Look for the guacamayas perched against the city’s concrete silhouettes, sometimes vivid blue, sometimes barely visible.</p>
+          <a class="link" href="https://www.cilamat.gallery/about-carolina">Artist biography</a>
+        </div>
+        <div id="contact">
+          <h2>Interested in a work?</h2>
+          <p>Write to Carolina about the piece you have in mind and how the sale supports children in Venezuela.</p>
+          <a class="link" href={inquiry()}>Contact Carolina</a>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <a class="link" href="/gallery">All collections</a>
+      <a class="link" href={room}>3D exhibition</a>
+    </footer>
+  </div>
+  <Viewer collection={collection} />
+</Base>
+
+<style>
+  .page {
+    --ink: #292622;
+    --cream: #faf8f4;
+    --soft: #5a544c;
+    --edge: #432c182f;
+    --g: clamp(24px, 5.5vw, 120px);
+    --sans: Inter, sans-serif;
+    color: var(--ink);
+    font-size: 20px;
+    line-height: 1.34;
+    background: linear-gradient(107deg, #fffdf7aa, #f5f1e62b), url('/textures/plaster.webp') 0 0/640px, var(--cream);
+  }
+  .page :global(:focus-visible) { outline: 2px solid currentColor; outline-offset: 4px; }
+  nav {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: clamp(68px, 9vh, 95px);
+    padding: 0 var(--g);
+  }
+  .brand { font-size: clamp(26px, 2.3vw, 42px); font-weight: 500; letter-spacing: .18em; }
+  nav div { display: flex; gap: 3vw; font: 500 14px var(--sans); letter-spacing: .04em; }
+  nav div a { padding: 12px 0; text-underline-offset: 7px; }
+  nav div a:hover { text-decoration: underline; }
+  .hero {
+    view-transition-name: venezuela;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 100svh;
+    display: grid;
+    align-items: end;
+    padding: 110px var(--g) 8vh;
+  }
+  .city {
+    position: absolute;
+    inset: 0 0 0 22%;
+    z-index: -1;
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, #0005 22%, #000 52%);
+  }
+  .city img {
+    width: 100%;
+    height: 136%;
+    object-fit: cover;
+    object-position: 50% 38%;
+    animation: drift 48s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    to { transform: translateY(-26%); }
+  }
+  .credit { font: 500 clamp(12px, .95vw, 16px) var(--sans); letter-spacing: .03em; }
+  h1 { font-size: min(11vw, 20vh); letter-spacing: -.055em; line-height: .81; margin: .22em 0 .36em -.03em; }
+  h1 em { display: block; }
+  .hero blockquote {
+    max-width: 20em;
+    font-size: clamp(24px, 2.1vw, 42px);
+    line-height: 1.16;
+    letter-spacing: -.012em;
+    text-wrap: balance;
+  }
+  .hero blockquote + p { margin-top: .7em; font-size: clamp(18px, 1.35vw, 26px); }
+  .enter { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 2.4vw; margin-top: 4.6vh; }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.4em;
+    padding: 1.25em 1.7em;
+    color: var(--cream);
+    background: var(--ink);
+    font: 500 clamp(14px, 1.05vw, 18px)/1.2 var(--sans);
+    transition: background .3s;
+  }
+  .button:hover { background: #50473b; }
+  .button svg {
+    width: 2.4em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
+    overflow: visible;
+    transition: translate .4s;
+  }
+  .button:hover svg { translate: 5px; }
+  .link {
+    font: 500 clamp(14px, 1vw, 17px)/1.3 var(--sans);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 7px;
+    padding: 12px 0;
+    display: inline-block;
+  }
+  .voice {
+    padding: clamp(76px, 10vw, 190px) var(--g);
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 4vw 8vw;
+  }
+  .voice blockquote {
+    font-size: clamp(36px, 4.5vw, 92px);
+    line-height: 1.02;
+    letter-spacing: -.035em;
+    text-wrap: balance;
+  }
+  .voice p { font-size: clamp(20px, 1.55vw, 32px); margin-bottom: 1em; text-wrap: pretty; max-width: 34em; }
+  .voice .by { color: var(--soft); }
+  #cause {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: inherit;
+    gap: inherit;
+    border-top: 1px solid var(--edge);
+    padding-top: 3.4vw;
+  }
+  h2 { font-size: clamp(34px, 3.6vw, 76px); letter-spacing: -.035em; line-height: 1.02; text-wrap: balance; }
+  #works { padding: 0 var(--g); }
+  .set { margin-bottom: clamp(76px, 10.5vw, 200px); }
+  .set > header {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 1em 8vw;
+    align-items: end;
+    margin-bottom: 3vw;
+  }
+  .set > header p,.side p { font-size: clamp(20px, 1.55vw, 32px); max-width: 28em; text-wrap: pretty; }
+  .row { display: flex; align-items: flex-start; gap: 2.6vw; }
+  .row :global(.piece) { flex: calc(var(--ratio)*10); min-width: 0; }
+  .row + .row { margin-top: 3vw; }
+  .alone { width: 58%; }
+  .right { margin-left: auto; }
+  .monument {
+    margin-inline: calc(var(--g)*-1);
+    padding: clamp(60px, 7vw, 130px) var(--g);
+    background: #2a2622;
+    color: var(--cream);
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 50vw);
+    gap: 6vw;
+  }
+  .monument .side { position: sticky; top: 12vh; align-self: start; }
+  .monument h2 {
+    font-size: clamp(56px, 7.6vw, 150px);
+    line-height: .86;
+    letter-spacing: -.05em;
+    margin-bottom: .4em;
+  }
+  .monument :global(:is(.meta, .inquire)) { color: #d3cabd; }
+  .monument :global(.art img) { box-shadow: 0 20px 70px #0007; }
+  .beside {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, min(56vw, 130vh));
+    gap: 6vw;
+    align-items: center;
+  }
+  .companions { justify-content: center; gap: 4vw; }
+  .companions :global(.piece) { flex: 0 1 min(27vw, 44vh); }
+  .closing {
+    padding: 7vw var(--g);
+    background: #2a2622;
+    color: var(--cream);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3em 10vw;
+  }
+  .closing p { font-size: clamp(20px, 1.55vw, 32px); margin: 1em 0 .6em; text-wrap: pretty; }
+  footer { display: flex; justify-content: space-between; padding: 1.6em var(--g); }
+  @media (max-aspect-ratio: 1/1), (max-width: 760px) {
+    nav div { font-size: 13px; gap: 5vw; }
+    nav div a:nth-child(2) { display: none; }
+    .hero { padding: 44svh var(--g) 5svh; }
+    .city { inset: 0 0 auto; height: 62svh; mask-image: linear-gradient(#000 52%, transparent); }
+    h1 { font-size: min(19vw, 12svh); line-height: .84; margin-top: .3em; }
+    .voice,#cause,.set > header,.monument,.beside,.closing { grid-template-columns: minmax(0, 1fr); }
+    .set > header { margin-bottom: 28px; }
+    .voice { gap: 34px; }
+    .monument .side { position: static; }
+    .wide { flex-direction: column; gap: 44px; }
+    .wide :global(.piece) { width: 100%; flex: none; }
+    .alone { width: 100%; }
+    .companions :global(.piece) { flex: 1; }
+    .row { gap: 18px; }
+    .row.wide { gap: 44px; }
+    .row + .row { margin-top: 30px; }
+    .row:not(.wide) :global(.cap) { display: block; }
+    .closing { padding: 64px var(--g); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html) { scroll-behavior: smooth; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .page :global(*) { animation: none !important; transition: none !important; }
+  }</style>
+
+<script>
+  import '~/gallery/opening';
+  import { viewer } from '~/gallery/viewer';
+
+  const pictureOf = (artwork: string) => document.querySelector(`.art[data-view="${artwork}"] img`)!;
+  const open = (artwork: string) => viewer.open(artwork, () => pictureOf(artwork).getBoundingClientRect());
+  for (const link of document.querySelectorAll<HTMLElement>('[data-view]')) {
+    link.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return; // a new tab or window
+      e.preventDefault();
+      open(link.dataset.view!);
+    });
+  }
+  // A shared link opens its work over its place on the page.
+  const shared = viewer.linked();
+  if (shared) {
+    pictureOf(shared).scrollIntoView({ block: 'center', behavior: 'instant' });
+    open(shared);
+  }
+</script>

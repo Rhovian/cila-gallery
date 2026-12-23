@@ -1,11 +1,10 @@
 import type { Collection } from '~/types';
 
-// Image files live in /public/paintings/venezuela-impressions/. Array order here
-// has no effect on the room; see ../rooms.ts.
+// Image files live in /public/paintings/venezuela-impressions/. Array order here is
+// the order of the artwork viewer. It has no effect on the room; see ../rooms.ts.
 //
-// TODO(CILA): year / medium / dimensions are not yet supplied for any artwork, and
-// stories are missing where omitted. Group members carry identifying labels, not
-// formal titles.
+// Years, media and dimensions are from the artist's own page for this series.
+// TODO(CILA): they, and stories, are missing where omitted.
 
 export const venezuelaImpressions: Collection = {
   id: 'venezuela-impressions',
@@ -21,54 +20,111 @@ export const venezuelaImpressions: Collection = {
 
 My heart has always remained with the people of Venezuela who continue to suffer. For this reason, I began working on a series titled "Colorless Liberation". While the sociopolitical subject matter of this body of works carries dark and oppressive weight, I introduced a symbol deeply significant to Venezuela: the vibrant parrot known as the Guacamaya. This symbol represents the belief that, even in midst of darkness, glimmers of hope and resilience can still emerge for many Venezuelans.`,
   artworks: [
-    { id: 'flying-over-the-helicoide-1', label: 'Flying over the Helicoide — No. 1', images: [{ file: 'flying-over-the-helicoide.webp', aspect: 1.294 }] },
-    { id: 'flying-over-the-helicoide-2', label: 'Flying over the Helicoide — No. 2', images: [{ file: 'flying-over-the-helicoide-2.webp', aspect: 1.309 }] },
+    {
+      id: 'flying-over-the-helicoide-1',
+      label: 'Flying over the Helicoide No. 1',
+      year: '2020', medium: 'Acrylic and ink on wood panel', dimensions: '48 × 60 in',
+      images: [{ file: 'flying-over-the-helicoide.webp', aspect: 1.294 }]
+    },
+    {
+      id: 'flying-over-the-helicoide-2',
+      label: 'Flying over the Helicoide No. 2',
+      year: '2020', medium: 'Monoprint and water-soluble wax pastels on Arches paper', dimensions: '22 × 30 in',
+      images: [{ file: 'flying-over-the-helicoide-2.webp', aspect: 1.309 }]
+    },
     {
       id: 'flying-over-the-jails',
       title: 'Flying over the Jails',
+      year: '2020', medium: 'Ink and acrylic on paper', dimensions: '18 × 24 in',
       images: [{ file: 'flying-over-the-jails.webp', aspect: 1.374 }]
     },
     {
       id: 'spirit-of-liberty',
       title: 'Spirit of Liberty',
+      year: '2021', medium: 'Acrylic, ink and charcoal on canvas', dimensions: '42 × 75 in',
       // TODO(CILA): confirm title (file is "spirit-of-liberity")
       story: 'The macaw, our national bird, in flight against a sky that is also a sea.',
       images: [{ file: 'spirit-of-liberity.webp', aspect: 0.562 }]
     },
-    { id: 'happy-birds-sad-city-1', label: 'Happy Birds, Sad City — No. 1', images: [{ file: 'happy-birds-sad-city.webp', aspect: 1.202 }] },
-    { id: 'happy-birds-sad-city-2', label: 'Happy Birds, Sad City — No. 2', images: [{ file: 'happy-birds-sad-city-2.webp', aspect: 1.213 }] },
-    { id: 'happy-birds-sad-city-3', label: 'Happy Birds, Sad City — No. 3', images: [{ file: 'happy-birds-sad-city-3.webp', aspect: 1.105 }] },
-    { id: 'happy-birds-sad-city-ghost', label: 'Happy Birds, Sad City — Ghost', images: [{ file: 'happy-birds-sad-city-ghost.webp', aspect: 1.170 }] },
+    {
+      id: 'happy-birds-sad-city-1',
+      label: 'Happy Birds, Sad City No. 1',
+      year: '2020', medium: 'Mixed media on paper',
+      images: [{ file: 'happy-birds-sad-city.webp', aspect: 1.202 }]
+    },
+    {
+      id: 'happy-birds-sad-city-2',
+      label: 'Happy Birds, Sad City No. 2',
+      medium: 'Mixed media',
+      images: [{ file: 'happy-birds-sad-city-2.webp', aspect: 1.213 }]
+    },
+    {
+      id: 'happy-birds-sad-city-3',
+      label: 'Happy Birds, Sad City No. 3',
+      medium: 'Mixed media',
+      images: [{ file: 'happy-birds-sad-city-3.webp', aspect: 1.105 }]
+    },
+    {
+      id: 'happy-birds-sad-city-ghost',
+      label: 'Happy Birds, Sad City: Ghost',
+      year: '2020', medium: 'Monoprint and water-soluble wax pastel on Arches paper', dimensions: '14 × 16 in',
+      images: [{ file: 'happy-birds-sad-city-ghost.webp', aspect: 1.170 }]
+    },
     {
       id: 'sad-birds-sad-city',
       title: 'Sad Birds, Sad City',
+      year: '2021', medium: 'Acrylic and pastels on Arches paper', dimensions: '14 × 16 in',
       images: [{ file: 'sad-birds-sad-city.webp', aspect: 1.164 }]
     },
-    { id: 'the-guacamaya-thinker-1', label: 'The Guacamaya Thinker — No. 1', images: [{ file: 'the-guacamaya-thinker.webp', aspect: 0.683 }] },
-    { id: 'the-guacamaya-thinker-2', label: 'The Guacamaya Thinker — No. 2', images: [{ file: 'the-guacamaya-thinker-2.webp', aspect: 0.534 }] },
     {
       id: 'lines-of-hope',
       title: 'Lines of Hope',
+      year: '2020', medium: 'Monoprint and water-soluble wax pastels on Arches paper', dimensions: '14 × 16 in',
       story: 'Sometimes a line is a bird, sometimes a horizon, sometimes a hand reaching.',
       images: [{ file: 'lines-of-hope.webp', aspect: 1.154 }]
     },
     {
+      id: 'the-guacamaya-thinker-1',
+      label: 'The Guacamaya Thinker — No. 1',
+      year: '2021', medium: 'Clay sculpture', dimensions: '12 W × 22 H × 8 D in',
+      images: [{ file: 'the-guacamaya-thinker.webp', aspect: 0.683 }]
+    },
+    {
+      id: 'the-guacamaya-thinker-2',
+      label: 'The Guacamaya Thinker — No. 2',
+      year: '2021', medium: 'Clay sculpture', dimensions: '12 W × 22 H × 8 D in',
+      images: [{ file: 'the-guacamaya-thinker-2.webp', aspect: 0.534 }]
+    },
+    {
       id: 'contemplating',
       title: 'Contemplating',
+      year: '2025', medium: 'Watercolor, acrylic and ink on Arches paper', dimensions: '26 × 12 in',
       images: [{ file: 'contemplating.webp', aspect: 0.491 }]
     },
     {
       id: 'waiting',
       title: 'Waiting',
+      year: '2025', medium: 'Watercolor, acrylic and ink on Arches paper', dimensions: '26 × 12 in',
       images: [{ file: 'waiting.webp', aspect: 0.494 }]
     },
     {
       id: 'freedom-night',
       title: 'Freedom Night',
+      year: '2024', medium: 'Acrylic on canvas', dimensions: '30 × 30 in',
       images: [{ file: 'freedom-night.webp', aspect: 1.004 }]
     },
-    { id: 'freedom-question-1', label: 'Freedom? — No. 1', images: [{ file: 'freedom-question.webp', aspect: 0.748 }] },
-    { id: 'freedom-question-2', label: 'Freedom? — No. 2', images: [{ file: 'freedom-question-2.webp', aspect: 0.734 }] }
+    {
+      id: 'freedom-question-1',
+      label: 'Freedom? No. 1',
+      year: '2020', medium: 'Acrylic and charcoal on wood', dimensions: '18 × 24 in',
+      images: [{ file: 'freedom-question.webp', aspect: 0.748 }]
+    },
+    {
+      id: 'freedom-question-2',
+      label: 'Freedom? No. 2',
+      year: '2023', medium: 'Screen-printing ink and acrylic on paper', dimensions: '16 × 12 in',
+      images: [{ file: 'freedom-question-2.webp', aspect: 0.734 }]
+    }
   ],
   groups: [
     {
@@ -88,6 +144,7 @@ My heart has always remained with the people of Venezuela who continue to suffer
     {
       id: 'the-guacamaya-thinker',
       title: 'The Guacamaya Thinker',
+      views: true,
       artworks: ['the-guacamaya-thinker-1', 'the-guacamaya-thinker-2']
     },
     {

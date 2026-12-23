@@ -310,6 +310,7 @@ export function hangDisplay(
   // quad at 0.008) that there's no depth-test tie to flicker over.
   plaque.position.set(wallX + inward * 0.03, PLAQUE_Y, display.plaqueZ);
   plaque.rotation.y = facing;
+  plaque.name = 'plaque';
   scene.add(plaque);
   return paintings;
 }

@@ -28,7 +28,7 @@ export type Artwork = {
   id: string;
   /** Formal title, when known. An artwork without one needs a `label`. */
   title?: string;
-  /** Identifies an artwork that has no formal title, e.g. "Freedom? — No. 2". */
+  /** Identifies an artwork that has no formal title, e.g. "Freedom? No. 2". */
   label?: string;
   year?: string;
   medium?: string;
@@ -46,6 +46,8 @@ export interface Group {
   title: string;
   /** Narrative shared by the whole group. */
   story?: string;
+  /** The members are photographs of one work. They hang separately but count, and open, as one. */
+  views?: true;
   /** Artwork IDs, in hanging order. */
   artworks: string[];
 }
@@ -53,9 +55,11 @@ export interface Group {
 export interface Collection {
   id: string;
   title: string;
-  description: string;
+  description?: string;
   /** Full artist statement, longer than `description`. */
   statement?: string;
+  /** Related pages on the artist's own site. */
+  links?: { label: string; href: string }[];
   /** ID of the artwork whose photograph represents the collection. */
   cover: string;
   artworks: Artwork[];

@@ -23,7 +23,9 @@ Then visit the URL Astro prints (usually `http://localhost:4321`).
 Key routes:
 
 - `/` — landing page
-- `/gallery` — Works, listing each collection; `/gallery#<collection-id>` opens one
+- `/gallery` — Works, one full-bleed cover per collection
+- `/gallery/<collection-id>` — a collection; `/gallery#<collection-id>` redirects here
+- `/gallery/venezuela-impressions#<work-id>` — a work, open in the artwork viewer; also works on the room's URL
 - `/gallery/<room-id>/room` — a room, the 3D experience
 - `/about`, `/cv`, `/contact` — content pages (currently stubs)
 
@@ -36,7 +38,8 @@ src/
 │   ├── index.ts             # Registers collections and rooms
 │   ├── series/              # One file per collection: artworks and groups
 │   ├── rooms.ts             # What hangs in each room, and any authored tours
-│   ├── catalogue.ts         # Validates content, looks up references, names and image URLs
+│   ├── catalogue.ts         # Validates content, looks up references, names, works and image URLs
+│   ├── inquiry.ts           # The email behind every inquiry link
 │   └── files.mjs            # Build-time check of image files and aspects
 ├── gallery/
 │   ├── layout.ts            # Where every painting hangs
@@ -45,10 +48,18 @@ src/
 │   ├── tour.ts              # Tour stops and the schedule that times them
 │   ├── choreography.ts      # Scroll and focus → camera and overlay
 │   ├── state.ts             # Reactive state read by the Vue components
+│   ├── viewer.ts            # The artwork viewer, over the collection page or the room
+│   ├── opening.ts           # Limits the Works transition to Works and Venezuela Impressions
 │   └── init.ts              # Wires renderer, scene, input and choreography
-├── components/              # GalleryRoom.vue (canvas host), its overlays, SiteNav.astro
+├── layouts/                 # Base.astro (every page), Wall.astro (collection pages)
+├── styles/opening.css       # Works panel → Venezuela Impressions transition
+├── components/              # GalleryRoom.vue (canvas host) and its overlays, SiteNav.astro,
+│                            # Painting.astro (a canvas on the wall), Hung.astro (with its caption),
+│                            # Work.astro and Viewer.astro (Venezuela Impressions)
 └── pages/
     ├── gallery.astro        # Works
+    ├── gallery/venezuela-impressions.astro # The exhibition, arranged by hand
+    ├── gallery/[collection].astro # One page per other registered collection
     └── gallery/[room]/room.astro  # One page per registered room
 ```
 
@@ -64,11 +75,11 @@ collection + room → layoutRoom → planTour → scheduleTour
 
 `scheduleTour` is the only source of timing. The scroll distance, camera motion, active label and the position used to return to a stop all read from it. The choreography writes `galleryState`; Vue components only read it.
 
-Phones (below 768px) visit each painting full-screen. Wider screens view each display from the corridor and can click a painting to move closer. Crossing the breakpoint replans the tour and keeps the current subject.
+Phones (below 768px) visit each painting full-screen. Wider screens view each display from the corridor and can click a painting to move closer. **View artwork**, or a click on a close-up, opens the viewer; the room holds still behind it, so closing returns to the same view. With reduced motion the camera jumps between stops. Crossing the breakpoint replans the tour and keeps the current subject.
 
 ## Authoring content
 
-References are by ID. Array order matters only in a group's `artworks`, a room's `displays`, an artwork's `panels` and `images`, and an authored tour. The home collage also follows the order of `artworks`.
+References are by ID. Array order matters only in a group's `artworks`, a room's `displays`, an artwork's `panels` and `images`, and an authored tour. The viewer also follows the order of `artworks`, as does a collection page: the cover, then the next artwork beside its text, then the rest. The home collage and the Venezuela Impressions page are arranged by hand, by ID.
 
 ### Add an artwork
 
@@ -79,9 +90,9 @@ References are by ID. Array order matters only in a group's `artworks`, a room's
    { id: 'waiting', title: 'Waiting', images: [{ file: 'waiting.webp', aspect: 0.494 }] }
    ```
 
-`year`, `medium`, `dimensions` and `story` are optional; leave them out when unknown. Use `label` instead of `title` when there is no formal title, with enough to identify the artwork on its own, e.g. "Freedom? — No. 2". It reads the same in every group and room. The first image is displayed. Later ones are alternate photographs and never hang.
+`year`, `medium`, `dimensions` and `story` are optional; leave them out when unknown. Use `label` instead of `title` when there is no formal title, with enough to identify the artwork on its own, e.g. "Freedom? No. 2". It reads the same in every group and room. The first image is displayed. Later ones are alternate photographs and never hang.
 
-The home collage shows the first 18 paintings and panels, taken in order from the registered collections, so an artwork further down does not appear there. An artwork hangs only when a room displays it or its group.
+The artwork appears on its collection page. For Venezuela Impressions, also place it in `src/pages/gallery/venezuela-impressions.astro`, in viewer order, and optionally in the collage in `src/pages/index.astro`. An artwork hangs in a room only when a room displays it or its group.
 
 ### Add a multi-panel piece
 
@@ -105,9 +116,11 @@ Add independent artworks shown together to `groups` in the collection. A shared 
 { id: 'freedom-question', title: 'Freedom?', artworks: ['freedom-question-1', 'freedom-question-2'] }
 ```
 
+Set `views: true` when the members are photographs of one work, as with The Guacamaya Thinker. They hang separately but count, and open in the viewer, as one.
+
 ### Choose a cover
 
-Set the collection's `cover` to an artwork ID.
+Set the collection's `cover` to an artwork ID. It represents the collection on Works, cropped to fill its panel, and leads its page uncropped. After changing one, revisit its crop in `src/pages/gallery.astro`.
 
 ### Arrange a room
 
@@ -117,7 +130,7 @@ Order `displays` in `src/content/rooms.ts`. Spacing and wall sides are automatic
 displays: [{ group: 'freedom-question' }, { artwork: 'waiting' }]
 ```
 
-To add a collection or room, register it in `src/content/index.ts`. The room's `id` is its URL, and its page and link from Works follow. A collection without a room has no entry link.
+To add a collection or room, register it in `src/content/index.ts`. The room's `id` is its URL, and its page and link from Works follow. A collection without a room has no entry link. A collection's `description`, `statement` and `links` to other sites are optional. The viewer's inquiry wording is for the Venezuela Impressions fundraiser; revise it in `Viewer.astro` and `inquiry.ts` before adding a room for another collection.
 
 ### Override the tour
 
@@ -170,7 +183,7 @@ Outputs static files to `dist/`. Deploys cleanly to Netlify, Vercel, Cloudflare 
 - [ ] Real artist statement content per collection
 - [ ] Cycling hero on landing page (currently a static placeholder)
 - [ ] 2D archive / works grid view as alternative browse mode
-- [ ] Inquiry flow on focus view
+- [x] Inquiry flow on focus view
 - [ ] Optional ambient room audio (toggle)
 - [ ] Custom postprocessing pass (subtle film grain or color grade)
 - [ ] Lighthouse / accessibility / SEO audit before launch

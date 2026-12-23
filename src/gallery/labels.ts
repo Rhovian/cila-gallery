@@ -11,7 +11,7 @@ const join = (parts: (string | undefined)[]) => parts.filter(Boolean).join(' · 
 
 export function groupLabel(group: Group): Label {
   const count = group.artworks.length;
-  return { title: group.title, credit: `${count} work${count === 1 ? '' : 's'}`, body: group.story };
+  return { title: group.title, credit: group.views ? `1 work, ${count} views` : `${count} work${count === 1 ? '' : 's'}`, body: group.story };
 }
 
 /** `group` is the one the artwork hangs with, if any; its story stands in for a missing one. */

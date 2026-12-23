@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { resolveCatalogue } from '~/content/catalogue';
+import { resolveCatalogue, worksOf } from '~/content/catalogue';
 import { artworkLabel, groupLabel } from '~/gallery/labels';
 import { layoutRoom } from '~/gallery/layout';
 import { closestVisit, holdProgress, phaseAt, planTour, scheduleTour } from '~/gallery/tour';
@@ -37,6 +37,9 @@ test('a diptych is one artwork with two surfaces; a pair is two artworks', () =>
   const [pair, diptych] = layout.displays;
   assert.equal(groupLabel(pair!.group!).credit, '2 works');
   assert.equal(artworkLabel(diptych!.artworks[0]!).credit, '1 work, 2 panels');
+  const views = sample().collection;
+  views.groups[0]!.views = true; // two photographs of one work
+  assert.deepEqual(worksOf(views).map((w) => [w.id, w.views.map((v) => v.artwork)]), [['diptych', ['diptych', 'diptych']], ['pair', ['a', 'b']]]);
 });
 
 test('the default tour follows what hangs, whatever other groups exist', () => {

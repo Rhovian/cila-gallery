@@ -1,51 +1,182 @@
 ---
 import Base from '~/layouts/Base.astro';
 import SiteNav from '~/components/SiteNav.astro';
-import { collections } from '~/content';
-import { imageUrl, nameOf, surfacesOf } from '~/content/catalogue';
+import { venezuelaImpressions as collection } from '~/content/series/venezuela-impressions';
+import { imageUrl } from '~/content/catalogue';
 
-// Every artwork image, used as the full-viewport collage backdrop. Pad to a
-// multiple of the largest grid (18 cells) so the grid is always fully covered.
-const images = collections.flatMap((c) =>
-  c.artworks.flatMap((a) => surfacesOf(a).map(({ image, panel }) => ({
-    src: imageUrl(c, image),
-    alt: nameOf(a, panel)
-  })))
-);
-const cells = Array.from({ length: 18 }, (_, i) => images[i % images.length]).filter(Boolean);
+// The collage: rows of [height, ...[artwork, width, its own centre x]],
+// in proportions, for wide and upright screens.
+type Row = [number, ...[string, number, number?][]];
+const layouts: Record<string, Row[]> = {
+  wide: [
+    [27, ['freedom-question-2', 15], ['flying-over-the-helicoide-2', 22], ['spirit-of-liberty', 11], ['happy-birds-sad-city-1', 21], ['waiting', 11], ['freedom-question-1', 16]],
+    [46, ['contemplating', 12], ['happy-birds-sad-city-2', 16], ['lines-of-hope', 44], ['sad-birds-sad-city', 16], ['the-guacamaya-thinker-1', 12]],
+    [27, ['flying-over-the-jails', 16], ['freedom-night', 16], ['flying-over-the-helicoide-1', 24], ['happy-birds-sad-city-3', 15], ['happy-birds-sad-city-ghost', 19], ['the-guacamaya-thinker-2', 10]]
+  ],
+  upright: [
+    [18, ['freedom-question-2', 27], ['flying-over-the-helicoide-2', 46], ['waiting', 27]],
+    [15, ['contemplating', 25], ['flying-over-the-helicoide-1', 48], ['freedom-question-1', 27]],
+    [34, ['happy-birds-sad-city-2', 20, 42], ['lines-of-hope', 60], ['happy-birds-sad-city-1', 20, 40]],
+    [15, ['sad-birds-sad-city', 35, 28], ['the-guacamaya-thinker-1', 26], ['happy-birds-sad-city-ghost', 39]],
+    [18, ['freedom-night', 36], ['flying-over-the-jails', 39], ['spirit-of-liberty', 25]]
+  ]
+};
+// Each crop: zoom, centre x and y, then the point it zooms about (%).
+const crops: Record<string, number[]> = {
+  'contemplating': [1.08, 49, 24, 50, 24],
+  'flying-over-the-helicoide-2': [1.245, 51, 9, 50, 40],
+  'flying-over-the-helicoide-1': [1.055, 50, 12],
+  'flying-over-the-jails': [1.28, 50, 47],
+  'freedom-night': [1.06, 47, 90],
+  'freedom-question-2': [1.05, 50, 34],
+  'freedom-question-1': [1.06, 45, 50],
+  'happy-birds-sad-city-2': [1.68, 35, 58],
+  'happy-birds-sad-city-3': [1.87, 55, 51],
+  'happy-birds-sad-city-ghost': [1.83, 50, 60],
+  'happy-birds-sad-city-1': [1.73, 53, 50, 50, 55],
+  'lines-of-hope': [1.78, 50, 60],
+  'sad-birds-sad-city': [1.67, 13, 46, 44, 50],
+  'spirit-of-liberty': [1.06, 50, 40],
+  'the-guacamaya-thinker-2': [1.05, 50, 15],
+  'the-guacamaya-thinker-1': [1.055, 48, 15],
+  'waiting': [1.09, 70, 38]
+};
+const src = (id: string) => imageUrl(collection, collection.artworks.find((a) => a.id === id)!.images![0]!);
+const crop = (id: string, centre?: number) => {
+  const [zoom, x, y, ox = 50, oy = 50] = crops[id]!;
+  return `transform-origin:${ox}% ${oy}%;object-position:${centre ?? x}% ${y}%;--zoom:${zoom}`;
+};
 ---
 
 <Base title="CILA — Carolina Amat">
-  <main class="relative h-screen w-full overflow-hidden bg-ink-900">
-    <!-- Collage backdrop — a tight grid of works covering the viewport -->
-    <div class="absolute inset-0 grid grid-cols-3 grid-rows-6 gap-1 md:grid-cols-6 md:grid-rows-3">
-      {cells.map((a) => (
-        <img src={a!.src} alt={a!.alt} class="h-full w-full object-cover" />
-      ))}
-    </div>
-
-    <!-- Scrim for legibility -->
-    <div class="absolute inset-0 bg-gradient-to-b from-ink-900/60 via-ink-900/30 to-ink-900/70"></div>
-
-    <!-- Nav -->
-    <div class="absolute inset-x-0 top-0 z-10">
-      <SiteNav variant="light" />
-    </div>
-
-    <!-- Hero -->
-    <div class="absolute inset-0 z-10 flex flex-col items-center justify-center px-8 text-center">
-      <div class="mb-5 font-sans text-[11px] uppercase tracking-widest text-cream-50/70">
-        Carolina Amat · Venezuelan Artist
+  <main>
+    <SiteNav variant="light" />
+    {Object.entries(layouts).map(([name, rows]) => (
+      <div class:list={['collage', name]} aria-hidden="true">
+        {rows.map(([height, ...tiles]) => (
+          <div class="row" style={`flex:${height}`}>
+            {tiles.map(([id, width, centre]) => (
+              <div class="tile" style={`flex:${width}`}><img src={src(id)} alt="" loading="lazy" style={crop(id, centre)} /></div>
+            ))}
+          </div>
+        ))}
       </div>
-      <h1 class="mb-9 font-serif text-5xl font-normal leading-[1.04] tracking-tight text-cream-50 sm:text-6xl md:text-7xl">
-        A life in color,<br />memory, and flight.
-      </h1>
-      <a
-        href="/gallery"
-        class="rounded-sm bg-cream-50 px-8 py-4 font-sans text-[13px] uppercase tracking-wider text-ink-900 transition-colors hover:bg-cream-100"
-      >
-        See the works →
+    ))}
+    <div class="shade"></div>
+    <div class="intro">
+      <div class="kicker">Carolina Amat · Venezuelan Artist</div>
+      <h1>A life in color,<br /><em>memory, and flight.</em></h1>
+      <a href="/gallery">
+        See the works <svg viewBox="0 0 44 14" aria-hidden="true"><path d="M0 7h43M36 0l7 7-7 7" /></svg>
       </a>
     </div>
   </main>
 </Base>
+
+<style>
+  main {
+    --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
+    position: relative;
+    isolation: isolate;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: #0b1018;
+    color: #fffbf3;
+  }
+  .collage, .shade, .intro { position: absolute; inset: 0; }
+  .collage { z-index: -2; display: flex; flex-direction: column; gap: 2px; }
+  .upright { display: none; }
+  .row { display: flex; gap: 2px; min-height: 0; }
+  .tile { position: relative; min-width: 0; overflow: hidden; }
+  img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: translate(var(--tx, 0%), var(--ty, 0%)) scale(var(--zoom));
+    transition: transform 1.65s var(--ease);
+  }
+  .shade {
+    z-index: -1;
+    background:
+      linear-gradient(180deg, #050914c2, transparent 28%, transparent 75%, #070e1b45),
+      radial-gradient(ellipse 47% 55% at 50% 51%, #070d19b5 0%, #060d1ca6 40%, #07102136 83%, #06102115);
+  }
+  .intro { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 1.4em;
+    font: 500 clamp(10px, 0.8vw, 15px) Inter, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+  }
+  .kicker::before, .kicker::after { content: ''; width: 3.4em; height: 1px; background: #fffbf3aa; }
+  h1 {
+    margin: 0.26em 0 0.46em;
+    font-size: min(6.8vw, 10.35vh);
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+    text-shadow: 0 2px 18px #0b112550;
+  }
+  .intro a {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.6em;
+    padding: 1.55em 2.05em;
+    background: #fffbf3;
+    color: #191d24;
+    font: 500 clamp(11px, 0.83vw, 15px) Inter, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    transition: background 0.5s, transform 0.6s var(--ease);
+  }
+  .intro a:hover { background: white; transform: translateY(-2px); }
+  .intro a:focus-visible { outline: 2px solid #fffbf3; outline-offset: 4px; }
+  .intro svg { width: 2.8em; fill: none; stroke: currentColor; stroke-width: 1.25; overflow: visible; transition: transform 0.6s var(--ease); }
+  .intro a:hover svg { transform: translateX(0.18em); }
+
+  @media (min-aspect-ratio: 2/1) {
+    h1 { font-size: 9.45vh; }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .wide { display: none; }
+    .upright { display: flex; }
+    .shade {
+      background:
+        linear-gradient(180deg, #040918ad, transparent 24%, transparent 76%, #070e1b3d),
+        radial-gradient(ellipse 76% 35% at 50% 51%, #060d19cb 0%, #060d1ca6 51%, #0610211c);
+    }
+    h1 { margin: 0.48em 0 0.75em; font-size: min(12.6vw, 9.5vh); line-height: 1; }
+    .kicker { gap: 1em; font-size: clamp(9px, 2.34vw, 12px); letter-spacing: 0.19em; }
+    .kicker::before, .kicker::after { width: 2em; }
+    /* Behind the title, one painting fills the row and its neighbours fade into it. */
+    .row:nth-child(3) .tile { position: absolute; inset: 0; }
+    .row:nth-child(3) { position: relative; }
+    .row:nth-child(3) .tile:first-child { right: 68%; z-index: 1; mask-image: linear-gradient(to right, black, transparent); }
+    .row:nth-child(3) .tile:last-child { left: 68%; z-index: 1; mask-image: linear-gradient(to left, black, transparent); }
+  }
+  @media (max-height: 510px) and (min-aspect-ratio: 1) {
+    .kicker { font-size: 9px; }
+    .intro a { padding: 1em 1.6em; font-size: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    main * { transition: none; }
+  }
+</style>
+
+<script>
+  const moves = window.matchMedia('(min-aspect-ratio: 1) and (prefers-reduced-motion: no-preference)');
+  const tiles = document.querySelectorAll<HTMLElement>('.tile');
+  window.addEventListener('pointermove', (e) => {
+    if (!moves.matches || e.pointerType === 'touch') return;
+    const x = (e.clientX / innerWidth - 0.5) * 2;
+    const y = (e.clientY / innerHeight - 0.5) * 2;
+    tiles.forEach((tile, i) => {
+      const depth = 0.7 + (i % 3) * 0.45;
+      tile.style.setProperty('--tx', `${-x * depth}%`);
+      tile.style.setProperty('--ty', `${-y * depth}%`);
+    });
+  });
+</script>
