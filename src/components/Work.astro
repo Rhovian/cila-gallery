@@ -1,15 +1,16 @@
 ---
 // One work on the Venezuela Impressions page. Its pictures open in the viewer.
 import type { Collection } from '~/types';
-import { imageUrl, shortName, worksOf } from '~/content/catalogue';
+import { picture, shortName, workUrl, worksOf } from '~/content/catalogue';
 import { frameStyle } from '~/content/framing';
 import { inquiry } from '~/content/inquiry';
 
 interface Props {
   collection: Collection;
   id: string;
+  sizes?: string;
 }
-const { collection, id } = Astro.props;
+const { collection, id, sizes = '(max-aspect-ratio: 1/1) 90vw, 52vw' } = Astro.props;
 const { title, artwork, views } = worksOf(collection).find((w) => w.id === id)!;
 const name = shortName(title, collection.groups.find((g) => g.artworks.includes(id))); // its set is headed by the group
 ---
@@ -17,17 +18,17 @@ const name = shortName(title, collection.groups.find((g) => g.artworks.includes(
 <figure class="piece" data-work={id} style={`--ratio:${views[0]!.image.aspect};${frameStyle(artwork, views[0]!.image)}`}>
   <div class="views">
     {views.map(({ artwork, image }, i) => (
-      <a class="art mount" href={`#${id}`} data-view={artwork.id} style={`--ratio:${image.aspect};${frameStyle(artwork, image)}`}>
-        <img loading="lazy" src={imageUrl(collection, image)} alt={title + (i ? ', second angle' : '')} />
+      <a class="art mount" href={workUrl(collection, id)} data-view={artwork.id} style={`--ratio:${image.aspect};${frameStyle(artwork, image)}`}>
+        <img loading="lazy" {...picture(collection, image, sizes)} alt={title + (i ? ', second angle' : '')} />
       </a>
     ))}
   </div>
   <figcaption class="cap">
     <div>
-      <a class="title" href={`#${id}`} data-view={views[0]!.artwork.id} aria-label={title}>{name}</a>
+      <a class="title" href={workUrl(collection, id)} data-view={views[0]!.artwork.id} aria-label={title}>{name}</a>
       <p class="meta">{[artwork.medium, artwork.year].filter(Boolean).join(' · ')}</p>
     </div>
-    <a class="inquire" href={inquiry(title)} aria-label={`Inquire about ${title}`}>Inquire</a>
+    <a class="inquire" href={inquiry(collection, title)} aria-label={`Inquire about ${title}`}>Inquire</a>
   </figcaption>
 </figure>
 

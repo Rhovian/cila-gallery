@@ -1,15 +1,16 @@
 ---
-import Base from './Base.astro';
+import Base, { type Props as BaseProps } from './Base.astro';
 import SiteNav from '~/components/SiteNav.astro';
 
-interface Props {
-  title: string;
+interface Props extends BaseProps {
+  current: string;
 }
+const { current, ...page } = Astro.props;
 ---
 
-<Base title={Astro.props.title}>
+<Base {...page}>
   <main class="wall flex min-h-screen flex-col text-ink-800">
-    <SiteNav current="gallery" />
+    <SiteNav current={current} />
     <slot />
     <footer
       class="mt-auto flex flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-8 font-sans text-[11px] uppercase tracking-wider text-ink-600 md:px-[3.6vw]"
@@ -28,5 +29,9 @@ interface Props {
       radial-gradient(120vmax 90vmax at 18% -8vmax, rgb(255 253 247 / 0.75), transparent 70%) no-repeat,
       linear-gradient(105deg, transparent 45%, rgb(120 98 66 / 0.1)) no-repeat,
       url('/textures/plaster.webp') 0 0 / 640px;
+  }
+  @media print {
+    .wall { background: none; }
+    .wall > :global(nav), footer { display: none; }
   }
 </style>

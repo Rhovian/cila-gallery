@@ -1,7 +1,8 @@
 ---
 interface Props {
   variant?: 'light' | 'dark';
-  current?: 'gallery';
+  /** The first part of the page's path. */
+  current?: string;
 }
 
 const { variant = 'dark', current } = Astro.props;

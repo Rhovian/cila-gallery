@@ -3,13 +3,14 @@
 // Back closes the viewer.
 
 import { collections } from '~/content';
-import { imageUrl, worksOf } from '~/content/catalogue';
+import { picture, workUrl, worksOf } from '~/content/catalogue';
 import { frameStyle } from '~/content/framing';
 import { inquiry } from '~/content/inquiry';
 
 const MAX_ZOOM = 6;
 const TAP = 8;       // most a finger moves in a tap (px)
 const SWIPE = 50;    // least it moves to turn to the next work (px)
+const SIZES = '(max-aspect-ratio: 1/1) 90vw, 60vw';
 const FADE_MS = 460; // a little over the CSS fade
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -26,7 +27,7 @@ interface Position { work: number; view: number }
 /** Where the open picture came from, to return it there. */
 interface Source {
   artwork: string;
-  rect: () => DOMRect;
+  rect: () => DOMRect | undefined;
   opener: Element | null;
   onToggle?: (open: boolean) => void;
 }
@@ -95,6 +96,7 @@ function settle(smooth: boolean) {
 /** Fill the screen with the picture, without moving it yet. */
 function enter() {
   const r = img.getBoundingClientRect();
+  img.removeAttribute('srcset'); // leaves the full photograph, to look at closely
   dialog.classList.add('inspect');
   cover(r);
 }
@@ -123,10 +125,11 @@ function leave() {
 function showView() {
   const { title, views } = work();
   const { artwork, image } = view();
-  img.removeAttribute('src'); // or the last picture stays, stretched, until this one loads
-  img.src = imageUrl(collection, image);
+  img.removeAttribute('srcset'); // or the last picture stays, stretched, until this one loads
+  img.removeAttribute('src');
+  Object.assign(img, picture(collection, image, SIZES));
   img.alt = title + (at.view ? ', second angle' : '');
-  frame.style.cssText = `--ratio:${image.aspect};${frameStyle(artwork, image)}`;
+  frame.style.cssText = `--ratio:${image.aspect};--most:${image.width * 1.5}px;${frameStyle(artwork, image)}`;
   $('angle').hidden = views.length < 2;
   $('angle').textContent = at.view ? 'View first angle' : 'View second angle';
 }
@@ -134,16 +137,18 @@ function showView() {
 function fill(position: Position) {
   at = position;
   showView();
-  const { title, story = '', artwork: { medium, dimensions, year } } = work();
+  const { title, fullTitle, story = '', account = '', artwork: { medium, dimensions, year } } = work();
   $('name').textContent = title;
   $('story').textContent = story;
   $('story').hidden = !story;
+  $('account').textContent = account;
+  $('account').hidden = !account;
   $('spec').innerText = [medium, dimensions, year].filter(Boolean).join('\n');
   $('position').textContent = `${at.work + 1} / ${works.length}`;
-  $<HTMLAnchorElement>('mail').href = inquiry(title);
+  $<HTMLAnchorElement>('mail').href = inquiry(collection, fullTitle);
   $('copied').textContent = '';
   for (const by of [1, works.length - 1]) {
-    new Image().src = imageUrl(collection, works[(at.work + by) % works.length]!.views[0]!.image);
+    Object.assign(new Image(), picture(collection, works[(at.work + by) % works.length]!.views[0]!.image, SIZES));
   }
 }
 
@@ -210,7 +215,7 @@ function close() {
 
 export const viewer = {
   /** Open an artwork, moving its picture from where it is on screen. */
-  open(artwork: string, rect: () => DOMRect, onToggle?: (open: boolean) => void) {
+  open(artwork: string, rect: () => DOMRect | undefined, onToggle?: (open: boolean) => void) {
     const position = find(artwork);
     if (!position) return;
     if (closing) finish();
@@ -253,7 +258,7 @@ $('done').onclick = leave;
 $('more').onclick = () => zoomBy(1.5);
 $('less').onclick = () => zoomBy(1 / 1.5);
 $('share').onclick = async () => {
-  const url = `${location.origin}/gallery/${collection.id}#${work().id}`;
+  const url = `${location.origin}${workUrl(collection, work().id)}`;
   const copied = await navigator.clipboard?.writeText(url).then(() => true, () => false);
   $('copied').textContent = copied ? 'Link copied.' : url;
 };

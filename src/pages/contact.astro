@@ -1,18 +1,39 @@
 ---
-import Base from '~/layouts/Base.astro';
+import Page from '~/layouts/Page.astro';
+import { picture } from '~/content/catalogue';
+import { EMAIL, INSTAGRAM, PHONE, inquiry } from '~/content/inquiry';
+import { venezuelaImpressions as venezuela } from '~/content/series/venezuela-impressions';
+
+const waiting = venezuela.artworks.find((a) => a.id === 'waiting')!.images![0]!;
 ---
 
-<Base title="Contact — CILA">
-  <main class="mx-auto max-w-3xl px-10 py-20">
-    <a href="/" class="font-sans text-[11px] uppercase tracking-widest text-ink-500 hover:text-ink-700">← Back</a>
-    <h1 class="mt-12 font-serif text-5xl font-normal">Contact</h1>
-    <div class="mt-8 font-serif text-[17px] leading-relaxed text-ink-700">
-      <p>For inquiries about works, commissions, or exhibitions:</p>
-      <p class="mt-4">
-        <a href="mailto:hello@cilamat.gallery" class="underline underline-offset-4">
-          hello@cilamat.gallery
-        </a>
-      </p>
+<Page current="contact" title="Contact" description="Write to Carolina Amat (CILA) about a work, a commission or an exhibition, or about the fundraiser for children in Venezuela.">
+  <div class="text contact">
+    <div>
+      <p class="lead">Has a painting stayed with you? Write to Carolina about a work, a commission or an exhibition.</p>
+      <dl>
+        <div><dt class="note">Email</dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd></div>
+        <div><dt class="note">Phone</dt><dd><a href={`tel:+1${PHONE.replace(/\D/g, '')}`}>{PHONE}</a></dd></div>
+        <div><dt class="note">Instagram</dt><dd><a href={`https://www.instagram.com/${INSTAGRAM}/`}>@{INSTAGRAM}</a></dd></div>
+      </dl>
+      <p>Carolina is offering works from <a href="/gallery/venezuela-impressions">Venezuela Impressions</a> to raise funds for children in Venezuela. <a href={inquiry(venezuela)}>Ask about the fundraiser</a>.</p>
     </div>
-  </main>
-</Base>
+    <figure>
+      <img {...picture(venezuela, waiting, '(max-width: 899px) 90vw, 32vw')} alt="Two blue guacamayas side by side on a wall above Caracas" />
+      <figcaption>Detail from <a href="/gallery/venezuela-impressions/waiting/"><cite>Waiting</cite></a>, 2025</figcaption>
+    </figure>
+  </div>
+</Page>
+
+<style>
+  .contact { display: grid; gap: 3.5rem 7vw; }
+  .lead { max-width: 20em; font-size: clamp(1.6rem, 2.3vw, 2.6rem); line-height: 1.18; letter-spacing: -0.015em; }
+  dl { margin: 2.5rem 0; border-top: 1px solid rgb(90 84 76 / 0.25); }
+  dl div { display: grid; gap: 0.2rem 2rem; padding: 1.2rem 0; border-bottom: 1px solid rgb(90 84 76 / 0.25); }
+  dd { font-size: clamp(1.5rem, 2.4vw, 2.6rem); line-height: 1.2; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+  dl + p { max-width: 32em; }
+  img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 100% 47%; box-shadow: 1px 2px 4px #27190740, 7px 18px 36px #56351424; }
+  figcaption { margin-top: 1rem; }
+  @media (min-width: 768px) { dl div { grid-template-columns: 7rem 1fr; align-items: baseline; } }
+  @media (min-width: 900px) { .contact { grid-template-columns: minmax(0, 1fr) minmax(0, 32vw); } figure { margin-top: calc(-1 * clamp(3rem, 8vw, 9rem)); } }
+</style>

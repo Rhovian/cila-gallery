@@ -1,24 +1,30 @@
 ---
+// A work on the wall with its caption. Its picture opens in the viewer.
 import type { Artwork, Collection } from '~/types';
-import { nameOf, surfacesOf } from '~/content/catalogue';
+import { nameOf, surfacesOf, workUrl, worksOf } from '~/content/catalogue';
 import { frameStyle } from '~/content/framing';
 import Painting from './Painting.astro';
 
 interface Props {
   collection: Collection;
   artwork: Artwork;
+  sizes: string;
   lazy?: boolean;
 }
-const { collection, artwork, lazy } = Astro.props;
+const { collection, artwork, sizes, lazy } = Astro.props;
+const { id, fullTitle } = worksOf(collection).find((w) => w.views.some((v) => v.artwork === artwork))!;
+const link = { href: workUrl(collection, id), 'data-view': artwork.id };
 const credit = [artwork.medium, artwork.dimensions, artwork.year].filter(Boolean).join(', ');
 ---
 
 {surfacesOf(artwork).map(({ image, panel }) => (
   <figure style={`--aspect:${image.aspect}`}>
-    <div class="space"><Painting collection={collection} image={image} framing={frameStyle(artwork, image)} alt={nameOf(artwork, panel)} lazy={lazy} /></div>
+    <div class="space">
+      <a class="art" {...link}><Painting collection={collection} image={image} framing={frameStyle(artwork, image)} alt={panel ? nameOf(artwork, panel) : fullTitle} sizes={sizes} lazy={lazy} /></a>
+    </div>
     <figcaption>
-      <div class="font-serif text-xl leading-tight">{nameOf(artwork, panel)}</div>
-      {credit && <div class="mt-1 font-sans text-[12px] text-ink-600">{credit}</div>}
+      <a class="title font-serif text-xl leading-tight" {...link} aria-label={fullTitle}>{nameOf(artwork, panel)}</a>
+      {credit && <div class="mt-1 font-sans text-[12px] opacity-80">{credit}</div>}
     </figcaption>
   </figure>
 ))}
@@ -26,4 +32,7 @@ const credit = [artwork.medium, artwork.dimensions, artwork.year].filter(Boolean
 <style>
   figure { min-width: 0; }
   figcaption { margin-top: 1.6rem; text-wrap: balance; }
+  .art { display: block; cursor: zoom-in; }
+  .title:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  a:focus-visible { outline: 2px solid; outline-offset: 6px; }
 </style>

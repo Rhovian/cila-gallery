@@ -6,7 +6,7 @@ import { layoutRoom } from '~/gallery/layout';
 import { closestVisit, holdProgress, phaseAt, planTour, scheduleTour } from '~/gallery/tour';
 import type { Collection, Room, TourMode } from '~/types';
 
-const image = (file: string) => ({ file, aspect: 1 });
+const image = (file: string) => ({ file, aspect: 1, width: 1 });
 
 /** Two grouped paintings beside one diptych: both hang two surfaces, but count differently. */
 const sample = (): { collection: Collection; room: Room } => ({

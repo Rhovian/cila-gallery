@@ -4,7 +4,7 @@ import Viewer from '~/components/Viewer.astro';
 import Work from '~/components/Work.astro';
 import Base from '~/layouts/Base.astro';
 import { rooms } from '~/content';
-import { imageUrl } from '~/content/catalogue';
+import { coverOf, picture, shareOf } from '~/content/catalogue';
 import { inquiry } from '~/content/inquiry';
 import { venezuelaImpressions as collection } from '~/content/series/venezuela-impressions';
 
@@ -14,7 +14,7 @@ const spirit = artworks.find((a) => a.id === 'spirit-of-liberty')!.images![0]!;
 const room = `/gallery/${rooms.find((r) => r.collection === collection)!.id}/room`;
 ---
 
-<Base title="Venezuela Impressions — CILA" description={collection.description}>
+<Base title="Venezuela Impressions — CILA" description={collection.description} share={shareOf(collection, coverOf(collection).image, coverOf(collection).alt)}>
   <div class="page">
     <nav>
       <a class="brand" href="/">CILA</a>
@@ -27,7 +27,7 @@ const room = `/gallery/${rooms.find((r) => r.collection === collection)!.id}/roo
     </nav>
     <main>
       <section class="hero">
-        <div class="city"><img src={imageUrl(collection, spirit)} alt="Spirit of Liberty, detail" />
+        <div class="city"><img {...picture(collection, spirit, '(max-aspect-ratio: 1/1) 100vw, 78vw')} alt="Spirit of Liberty, detail" />
         </div>
         <div>
           <p class="credit">An exhibition by Carolina Lauver Amat</p>
@@ -52,7 +52,7 @@ const room = `/gallery/${rooms.find((r) => r.collection === collection)!.id}/roo
           <h2>Supporting children in Venezuela</h2>
           <div>
             <p>Carolina is offering works from this series to raise funds for children in Venezuela. Contact her directly about availability, pricing, shipping and how your purchase contributes.</p>
-            <a class="link" href={inquiry()}>Ask about the fundraiser</a>
+            <a class="link" href={inquiry(collection)}>Ask about the fundraiser</a>
           </div>
         </div>
       </section>
@@ -98,12 +98,13 @@ const room = `/gallery/${rooms.find((r) => r.collection === collection)!.id}/roo
         <div class="set beside">
           <div class="side">
             <h2>The Guacamaya Thinker</h2>
+            <p>{story('the-guacamaya-thinker')}</p>
           </div>
-          <Work collection={collection} id="the-guacamaya-thinker" />
+          <Work collection={collection} id="the-guacamaya-thinker" sizes="(max-aspect-ratio: 1/1) 50vw, 32vw" />
         </div>
         <div class="set row companions">
-          <Work collection={collection} id="contemplating" />
-          <Work collection={collection} id="waiting" />
+          <Work collection={collection} id="contemplating" sizes="45vw" />
+          <Work collection={collection} id="waiting" sizes="45vw" />
         </div>
         <div class="set alone">
           <Work collection={collection} id="freedom-night" />
@@ -114,8 +115,8 @@ const room = `/gallery/${rooms.find((r) => r.collection === collection)!.id}/roo
             <p>{story('freedom-question')}</p>
           </header>
           <div class="row pair">
-            <Work collection={collection} id="freedom-question-1" />
-            <Work collection={collection} id="freedom-question-2" />
+            <Work collection={collection} id="freedom-question-1" sizes="45vw" />
+            <Work collection={collection} id="freedom-question-2" sizes="45vw" />
           </div>
         </div>
       </section>
@@ -123,12 +124,12 @@ const room = `/gallery/${rooms.find((r) => r.collection === collection)!.id}/roo
         <div id="artist">
           <h2>Carolina Lauver Amat</h2>
           <p>In these works, Carolina returns to Caracas from a distance. Look for the guacamayas perched against the city’s concrete silhouettes, sometimes vivid blue, sometimes barely visible.</p>
-          <a class="link" href="https://www.cilamat.gallery/about-carolina">Artist biography</a>
+          <a class="link" href="/about">Artist biography</a>
         </div>
         <div id="contact">
           <h2>Interested in a work?</h2>
           <p>Write to Carolina about the piece you have in mind and how the sale supports children in Venezuela.</p>
-          <a class="link" href={inquiry()}>Contact Carolina</a>
+          <a class="link" href={inquiry(collection)}>Contact Carolina</a>
         </div>
       </section>
     </main>
@@ -339,21 +340,5 @@ const room = `/gallery/${rooms.find((r) => r.collection === collection)!.id}/roo
 
 <script>
   import '~/gallery/opening';
-  import { viewer } from '~/gallery/viewer';
-
-  const pictureOf = (artwork: string) => document.querySelector(`.art[data-view="${artwork}"] img`)!;
-  const open = (artwork: string) => viewer.open(artwork, () => pictureOf(artwork).getBoundingClientRect());
-  for (const link of document.querySelectorAll<HTMLElement>('[data-view]')) {
-    link.addEventListener('click', (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return; // a new tab or window
-      e.preventDefault();
-      open(link.dataset.view!);
-    });
-  }
-  // A shared link opens its work over its place on the page.
-  const shared = viewer.linked();
-  if (shared) {
-    pictureOf(shared).scrollIntoView({ block: 'center', behavior: 'instant' });
-    open(shared);
-  }
+  import '~/gallery/pictures';
 </script>

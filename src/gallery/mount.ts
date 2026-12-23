@@ -6,7 +6,7 @@
 
 import * as THREE from 'three';
 import type { Collection } from '~/types';
-import { imageUrl } from '~/content/catalogue';
+import { copiesOf, copyUrl } from '~/content/catalogue';
 import type { Surface } from './layout';
 
 const LAMP = new THREE.Vector3(-0.35, 0.65, 0.7).normalize();
@@ -126,7 +126,7 @@ export function mountWork(collection: Collection, surface: Surface, res: MountRe
   cast.position.set(depth * 0.5, -depth, 0);
 
   // The photograph, unlit and not tone mapped: its own colours, as on the page.
-  const map = new THREE.TextureLoader().load(imageUrl(collection, image));
+  const map = new THREE.TextureLoader().load(copyUrl(collection, image, copiesOf(image).at(-1)!));
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
   const picture = add(unitPlane, new THREE.MeshBasicMaterial({ map, toneMapped: false }));

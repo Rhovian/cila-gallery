@@ -3,13 +3,13 @@ import '~/styles/opening.css';
 import Base from '~/layouts/Base.astro';
 import SiteNav from '~/components/SiteNav.astro';
 import { collections } from '~/content';
-import { coverOf, imageUrl } from '~/content/catalogue';
+import { coverOf, picture } from '~/content/catalogue';
 import { checkImageFiles } from '~/content/files.mjs';
 
 await Promise.all(collections.map(checkImageFiles));
 ---
 
-<Base title="Works — CILA">
+<Base title="Works — CILA" description="Three collections by Carolina Amat: Venezuela Impressions, Oman Impressions and Past Works.">
   <main>
     <SiteNav current="gallery" />
     <h1 class="sr-only">Works</h1>
@@ -19,7 +19,7 @@ await Promise.all(collections.map(checkImageFiles));
         const [, name, kind] = c.title.match(/^(.*?)(?: (Impressions))?$/)!;
         return (
           <a id={c.id} href={`/gallery/${c.id}`} data-work>
-            <div class="cover"><img src={imageUrl(c, image)} alt={alt} /></div>
+            <div class="cover"><img {...picture(c, image, `(max-aspect-ratio: 1/1) max(100vw, ${36 * image.aspect}vh), max(42vw, ${100 * image.aspect}vh)`)} alt={alt} /></div>
             <h2>
               <span>{name} {kind && <em>{kind}</em>}</span>
               <svg viewBox="0 0 56 16" aria-hidden="true"><path d="M0 8h55M47 0l8 8-8 8" /></svg>

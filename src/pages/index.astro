@@ -2,7 +2,7 @@
 import Base from '~/layouts/Base.astro';
 import SiteNav from '~/components/SiteNav.astro';
 import { venezuelaImpressions as collection } from '~/content/series/venezuela-impressions';
-import { imageUrl } from '~/content/catalogue';
+import { picture } from '~/content/catalogue';
 
 // The collage: rows of [height, ...[artwork, width, its own centre x]],
 // in proportions, for wide and upright screens.
@@ -41,14 +41,18 @@ const crops: Record<string, number[]> = {
   'the-guacamaya-thinker-1': [1.055, 48, 15],
   'waiting': [1.09, 70, 38]
 };
-const src = (id: string) => imageUrl(collection, collection.artworks.find((a) => a.id === id)!.images![0]!);
+// A tile shows its picture zoomed to cover, so wants one as wide as its larger side needs.
+const tile = (id: string, width: number, height: number) => {
+  const image = collection.artworks.find((a) => a.id === id)!.images![0]!;
+  return picture(collection, image, `calc(max(${width}vw, ${height * image.aspect}vh) * ${crops[id]![0]})`);
+};
 const crop = (id: string, centre?: number) => {
   const [zoom, x, y, ox = 50, oy = 50] = crops[id]!;
   return `transform-origin:${ox}% ${oy}%;object-position:${centre ?? x}% ${y}%;--zoom:${zoom}`;
 };
 ---
 
-<Base title="CILA — Carolina Amat">
+<Base title="CILA — Carolina Amat" description="Carolina Amat (CILA) is a Venezuelan artist. Paintings, prints and sculpture of memory, Caracas and the guacamaya in flight.">
   <main>
     <SiteNav variant="light" />
     {Object.entries(layouts).map(([name, rows]) => (
@@ -56,7 +60,7 @@ const crop = (id: string, centre?: number) => {
         {rows.map(([height, ...tiles]) => (
           <div class="row" style={`flex:${height}`}>
             {tiles.map(([id, width, centre]) => (
-              <div class="tile" style={`flex:${width}`}><img src={src(id)} alt="" loading="lazy" style={crop(id, centre)} /></div>
+              <div class="tile" style={`flex:${width}`}><img {...tile(id, width, height)} alt="" loading="lazy" style={crop(id, centre)} /></div>
             ))}
           </div>
         ))}

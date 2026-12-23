@@ -1,13 +1,106 @@
 ---
-import Base from '~/layouts/Base.astro';
+import Page from '~/layouts/Page.astro';
+import { EMAIL, INSTAGRAM, PHONE } from '~/content/inquiry';
+
+type Entry = [year: string, title: string, detail?: string, href?: string];
+const sections: [string, Entry[]][] = [
+  ['Exhibitions', [
+    ['2025', 'Hope in Motion', 'Solo exhibition, Monterroso Gallery, Houston, TX'],
+    ['2021', 'Visual Arts Alliance 37th Juried Open Exhibition', 'Juror: Dr. Harry Cooper, Senior Curator and Head of Modern Art, National Gallery of Art, Washington, DC'],
+    ['2021', 'Certificate of Achievement', 'Leslie and Brad Bucher Gallery, The Glassell School of Art, Museum of Fine Arts, Houston, TX'],
+    ['2021', 'The Big Show', 'Lawndale Art and Performance Center, Houston, TX. Curated by Cecilia Fajardo-Hill'],
+    ['2021', 'Withstand: Latinx Art in Times of Conflict', 'Holocaust Museum Houston, Houston, TX', 'https://hmh.org/event/withstand-latinx-art-in-times-of-conflict/'],
+    ['2021', 'Latinx Art in Times of Conflict', 'Virtual exhibition, on Artsteps', 'https://www.artsteps.com/view/601ad7bb81ed0f11e6faa786'],
+    ['2021', 'Bird is the Word!', 'Flagler County Art League, Palm Coast, FL'],
+    ['2019', 'Convergence', 'The Glassell School of Art, Museum of Fine Arts, Houston, TX. Curated by Arielle Masson'],
+    ['2019', 'Diversity and Richness', 'Silver Street Artist Exhibition, Houston, TX. Curated by Rosa Ana Orlando'],
+    ['2019', 'Color Outside the Lines', 'Latin American Women Artists of Houston (LAWAH). Bohachevsky Gallery, George Memorial Library', 'https://www.fortbendlibraries.gov/event/color-outside-lines-latino-art-now-exhibit'],
+    ['2018', 'Hear Our Voices', 'Latin American Women Artists of Houston (LAWAH). Institute of Hispanic Culture of Houston, TX. Curated by Arielle Masson'],
+    ['2018', 'Silver Street Artist Exhibition', 'Houston, TX. Curated by Lorena Morales'],
+    ['2017', 'Nature: 2017 Art Exhibition of Silver Street Artists', 'Amegy Bank Tower, Houston, TX. Curated by John Bernhard'],
+    ['2017', 'Studio School Student Juried Exhibition', 'The Glassell School of Art, Houston, TX'],
+    ['2016', 'Juried Student Exhibition', 'Montana State University, Northcutt Steele Gallery, Billings, MT. Best of the Show and Honorable Mention. Juror: Catherine Louisa Eithier'],
+    ['2013', 'Studio School Student Exhibition', 'The Glassell School of Art, Houston, TX'],
+    ['2012', 'Winter Street Studio Gallery', 'Houston, TX'],
+    ['2005', 'The Carby Art Gallery', 'Aberdeen, Scotland, UK'],
+    ['2004', 'The Belmont Picture House', 'Aberdeen, Scotland, UK']
+  ]],
+  ['Education', [
+    ['2021', 'Certificate of Achievement', 'The Glassell School of Art, Museum of Fine Arts, Houston, TX'],
+    ['2015', 'Montana State University', 'School of Art, Billings, MT'],
+    ['2010', 'The Glassell School of Art', 'Museum of Fine Arts, Houston, TX'],
+    ['2005', 'Gray’s School of Art', 'Aberdeen, Scotland'],
+    ['1989', 'Universidad Central de Venezuela', 'Public Accounting, Caracas, Venezuela'],
+    ['1986', 'Universidad Central de Venezuela', 'Facultad de Arquitectura, Caracas, Venezuela']
+  ]],
+  ['Publication', [['', 'Meet Carolina Amat', 'Interview, VoyageHouston', 'https://voyagehouston.com/interview/meet-carolina-amat/']]],
+  ['Professional organizations', [
+    ['', 'Latin American Women Artists of Houston (LAWAH)', 'Houston, TX', 'https://www.lawah.org/'],
+    ['', 'Visual Arts Alliance (VAA)', 'Houston, TX']
+  ]]
+];
+// Each year once, with everything in it.
+const byYear = (entries: Entry[]) => [...new Set(entries.map(([year]) => year))].map((year) => [year, entries.filter((e) => e[0] === year)] as const);
 ---
 
-<Base title="CV — CILA">
-  <main class="mx-auto max-w-3xl px-10 py-20">
-    <a href="/" class="font-sans text-[11px] uppercase tracking-widest text-ink-500 hover:text-ink-700">← Back</a>
-    <h1 class="mt-12 font-serif text-5xl font-normal">CV</h1>
-    <div class="mt-8 font-serif text-[16px] leading-relaxed text-ink-700">
-      <p>Placeholder. Education, exhibitions, residencies, awards, publications.</p>
-    </div>
-  </main>
-</Base>
+<Page current="cv" title="CV" heading="Curriculum vitae" description="Exhibitions, education, publications and professional memberships of Carolina Amat (CILA), from 1986 to 2025.">
+  <div class="top text">
+    <p>Carolina Amat (CILA)</p>
+    <p class="note">{EMAIL} · {PHONE} · @{INSTAGRAM}</p>
+    <button type="button" class="note" onclick="print()">Print or save as PDF</button>
+  </div>
+  {sections.map(([name, entries], i) => (
+    <section class:list={{ main: i === 0 }}>
+      <h2>{name}</h2>
+      <div class="text">
+        {byYear(entries).map(([year, entries]) => (
+          <div class="year">
+            {year && <h3>{year}</h3>}
+            <ul>
+              {entries.map(([, title, detail, href]) => (
+                <li>
+                  {href ? <a href={href}>{title}</a> : title}
+                  {detail && <p class="note">{detail}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
+</Page>
+
+<style>
+  .top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 2rem; margin: -1.5rem 0 3rem; }
+  button { margin-left: auto; min-height: 44px; text-decoration: underline; text-underline-offset: 6px; }
+  section { display: grid; gap: 1.5rem 5vw; padding: 1.75rem 0 3.5rem; border-top: 1px solid rgb(90 84 76 / 0.4); }
+  section:last-child { padding-bottom: 0; }
+  h2 { font-size: 13px; }
+  .year { display: flex; gap: 1rem 2.5rem; }
+  .year + .year { margin-top: 1.6rem; }
+  h3 { flex: 0 0 3.2rem; line-height: 1.25; color: #5a544c; font-feature-settings: 'lnum'; }
+  ul { display: grid; gap: 1.1rem; max-width: 46rem; }
+  li { line-height: 1.25; }
+  li p { margin-top: 0.3rem; }
+  .main li { font-size: 1.3em; line-height: 1.15; letter-spacing: -0.01em; }
+  .main h3 { flex-basis: 6.5rem; font-size: clamp(2rem, 2.9vw, 3.1rem); line-height: 0.9; letter-spacing: -0.03em; color: inherit; }
+  .main .year + .year { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgb(90 84 76 / 0.16); }
+  .main .year:first-child li { font-size: clamp(2.2rem, 4.2vw, 4.4rem); line-height: 0.95; letter-spacing: -0.035em; }
+  .main .year:first-child li p { margin-top: 0.9rem; letter-spacing: 0.03em; }
+  @media (min-width: 768px) { section { grid-template-columns: minmax(0, 1fr) minmax(0, 4fr); } }
+  @media (max-width: 767px) { .main .year { display: grid; } button { margin-left: 0; } }
+  @media print {
+    @page { margin: 16mm 18mm; }
+    button { display: none; }
+    .top { margin: 0 0 14pt; justify-content: space-between; }
+    section { display: block; padding: 8pt 0 12pt; }
+    h2 { margin-bottom: 8pt; break-after: avoid; }
+    .year, .main .year { display: flex; gap: 14pt; }
+    .year + .year, .main .year + .year { margin-top: 7pt; padding-top: 0; border: 0; }
+    h3, .main h3 { flex-basis: 34pt; font-size: 12pt; line-height: 1.25; letter-spacing: 0; }
+    ul { gap: 5pt; max-width: none; }
+    li, .main li, .main .year:first-child li { font-size: 12pt; line-height: 1.2; letter-spacing: 0; break-inside: avoid; }
+    li p, .main .year:first-child li p { margin-top: 1pt; }
+  }
+</style>

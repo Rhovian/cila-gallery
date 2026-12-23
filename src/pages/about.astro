@@ -1,18 +1,70 @@
 ---
-import Base from '~/layouts/Base.astro';
+import Page from '~/layouts/Page.astro';
+import { picture } from '~/content/catalogue';
+import { pastWorks } from '~/content/series/past-works';
+
+const ronda = pastWorks.artworks.find((a) => a.id === 'ronda')!.images![0]!;
 ---
 
-<Base title="About — CILA">
-  <main class="mx-auto max-w-3xl px-10 py-20">
-    <a href="/" class="font-sans text-[11px] uppercase tracking-widest text-ink-500 hover:text-ink-700">← Back</a>
-    <h1 class="mt-12 font-serif text-5xl font-normal">About Carolina</h1>
-    <div class="mt-8 space-y-6 font-serif text-[17px] leading-relaxed text-ink-700">
-      <p>Placeholder. To be written by or with Carolina.</p>
-      <p>
-        This page is the long-form home for her biography, artist statement, and any
-        accompanying writing. Markdown content will live alongside this page once
-        finalized.
-      </p>
-    </div>
-  </main>
-</Base>
+<Page
+  current="about" title="About" heading="Carolina Isabel Lauver Amat"
+  description="Carolina Amat (CILA) studied architecture in Caracas, and art in Houston and Billings. Her biography, from memory to cityscape."
+  share={{ url: '/about-1.webp', alt: 'Carolina standing beside her painting Espíritu Viajero', width: 480, height: 640 }}
+  data={{ '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: 'Carolina Amat', alternateName: 'CILA', jobTitle: 'Artist', sameAs: 'https://www.instagram.com/art.carolinamat/' } }}
+>
+  <div class="text about">
+    <section class="opening">
+      <figure>
+        <img src="/about-1.webp" width="480" height="640" alt="Carolina standing beside her tall painting Espíritu Viajero in a gallery" />
+        <figcaption>With <a href="/gallery/past-works/espiritu-viajero/"><cite>Espíritu Viajero</cite></a> at Silver Street Gallery, 2018</figcaption>
+      </figure>
+      <div>
+        <p class="lead">Carolina, or CILA, paints from her memories of Venezuela and Spain, and from her experience of living in other countries.</p>
+        <p>She studied architecture, worked in finance and was a stay-at-home mother before she began her formal training in art, at the Glassell School of Art in Houston, Texas, and at Montana State University in Billings.</p>
+      </div>
+    </section>
+    <section class="memory">
+      <div>
+        <h2>Memory</h2>
+        <p>Her first series, <a href="/gallery/past-works/#sailing-in-my-memories">Sailing in my Memories</a>, is about how fluid memory is. Working in acrylic on wood panel and canvas, she covers vivid, realistic images with layer upon layer of paint, until the real and the surreal meet. The layers let her choose how strongly each memory comes through.</p>
+        <p>Blue returns often. For her it stands for a spiritual connection that comes from living near the Caribbean coast.</p>
+      </div>
+      <figure>
+        <img {...picture(pastWorks, ronda, '(max-width: 899px) 90vw, 58vw')} width={ronda.width} height="987" loading="lazy" alt="Ronda: arches and rooftops dissolving into blue" />
+        <figcaption><a href="/gallery/past-works/ronda/"><cite>Ronda</cite></a>, acrylic on wood</figcaption>
+      </figure>
+    </section>
+    <section class="city">
+      <figure>
+        <img src="/about-2.webp" width="432" height="284" loading="lazy" alt="Carolina seated at a table with a laptop, two of her paintings behind her" />
+        <figcaption>Carolina with her paintings</figcaption>
+      </figure>
+      <div>
+        <h2>City</h2>
+        <p>Her training as an architect shows in the solid shapes, lines and geometry she combines with acrylic marks and pencil. Real city scenes mix with invented ones, and the result is the abstract cityscape that has become her signature.</p>
+        <p>In Houston, her work has been shown in The Big Show at Lawndale Art and Performance Center, and at Holocaust Museum Houston. It has also been chosen for juried and student exhibitions at the Glassell School of Art, Museum of Fine Arts, Houston, and at Montana State University in Billings, where her awards included Best of the Show and two Honorable Mentions.</p>
+        <p class="more"><a href="/cv">Exhibitions and education</a> <a href="/gallery">See the works</a> <a href="/contact">Write to Carolina</a></p>
+      </div>
+    </section>
+  </div>
+</Page>
+
+<style>
+  .about { display: grid; gap: clamp(4rem, 9vw, 9rem); }
+  section { display: grid; gap: 2.5rem 6vw; }
+  img { max-width: 100%; height: auto; box-shadow: 1px 2px 4px #27190740, 7px 18px 36px #56351424; }
+  figcaption { margin-top: 1rem; }
+  section > div { max-width: 34em; }
+  p + p { margin-top: 1.1em; }
+  .lead { font-size: clamp(1.8rem, 3.1vw, 3.5rem); line-height: 1.12; letter-spacing: -0.02em; }
+  .about section h2 { margin-bottom: 0.35em; font: 400 clamp(2.2rem, 3.6vw, 4rem)/1 'Cormorant Garamond', serif; letter-spacing: -0.03em; color: inherit; }
+  .more { display: flex; flex-wrap: wrap; gap: 0.6em 1.6em; padding-top: 0.8em; }
+  @media (min-width: 900px) {
+    section { align-items: center; }
+    .opening { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); }
+    .opening > div { max-width: 44em; }
+    .opening p + p { max-width: 32em; }
+    .memory { grid-template-columns: minmax(0, 1fr) 58vw; margin-right: -3.6vw; }
+    .city { grid-template-columns: 432px minmax(0, 1fr); padding-left: 8vw; }
+  }
+</style>

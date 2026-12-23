@@ -1,0 +1,80 @@
+---
+// One work on a page of its own, so that a link to it can be shared, found and previewed.
+import Painting from '~/components/Painting.astro';
+import Viewer from '~/components/Viewer.astro';
+import Wall from '~/layouts/Wall.astro';
+import { collections } from '~/content';
+import { shareOf, workUrl, worksOf } from '~/content/catalogue';
+import { frameStyle } from '~/content/framing';
+import { inquiry } from '~/content/inquiry';
+
+export const getStaticPaths = () =>
+  collections.flatMap((collection) => worksOf(collection).map((work, i, works) => ({
+    params: { collection: collection.id, work: work.id },
+    props: { collection, work, next: works[(i + 1) % works.length]! }
+  })));
+
+const { collection, work, next } = Astro.props;
+const { title, fullTitle, artwork, story, account, views } = work;
+const { medium, dimensions, year } = artwork;
+const details = [medium, dimensions, year].filter(Boolean);
+const share = shareOf(collection, views[0]!.image, fullTitle);
+const description = [`${fullTitle}, by Carolina Amat (CILA).`, details.length && `${details.join(', ')}.`, story ?? collection.description].filter(Boolean).join(' ');
+const data = {
+  '@type': 'VisualArtwork',
+  name: fullTitle,
+  creator: { '@type': 'Person', name: 'Carolina Amat', alternateName: 'CILA' },
+  image: new URL(share.url, Astro.site).href,
+  description: story,
+  artMedium: medium,
+  size: dimensions,
+  dateCreated: year,
+  isPartOf: { '@type': 'Collection', name: collection.title, url: new URL(`/gallery/${collection.id}/`, Astro.site).href }
+};
+---
+
+<Wall title={`${fullTitle} — CILA`} description={description} share={share} data={data} current="gallery">
+  <div class="work">
+    <div class="views">
+      {views.map(({ artwork, image }, i) => (
+        <a class="art" href={`#${work.id}`} data-view={artwork.id} style={`--aspect:${image.aspect};--most:${image.width * 1.5}px`}>
+          <Painting collection={collection} image={image} framing={frameStyle(artwork, image)} alt={fullTitle + (i ? ', second angle' : '')} sizes={`(max-width: 899px) 90vw, ${Math.round(56 / views.length)}vw`} />
+        </a>
+      ))}
+    </div>
+    <div class="about">
+      <a class="label" href={`/gallery/${collection.id}/`}>← {collection.title}</a>
+      <h1>{title}</h1>
+      {story && <p class="story">{story}</p>}
+      {account?.split('\n\n').map((p) => <p>{p}</p>)}
+      {details.length > 0 && <p class="label">{details.map((d) => <span>{d}</span>)}</p>}
+      <p class="label links">
+        <a href={inquiry(collection, fullTitle)}>Inquire about this work</a>
+        <a href={workUrl(collection, next.id)} aria-label={`Next work: ${next.fullTitle}`}>Next work →</a>
+      </p>
+    </div>
+  </div>
+  <Viewer collection={collection} />
+</Wall>
+
+<script>
+  import '~/gallery/pictures';
+</script>
+
+<style>
+  .work { display: grid; align-items: center; gap: 3rem 6vw; padding: clamp(2rem, 5vh, 4rem) 6vw 5rem; }
+  .views { display: flex; justify-content: center; gap: 2.5vw; }
+  .art { flex: 0 1 min(76vh * var(--aspect), var(--most)); min-width: 0; margin: 1.5rem; cursor: zoom-in; }
+  .art:has([style*='--finish']) { margin-inline: 3rem; } /* room for its frame */
+  .art:focus-visible { outline: 2px solid; outline-offset: 10px; }
+  .about { font-size: clamp(1.15rem, 1.25vw, 1.45rem); line-height: 1.45; }
+  .about > * + * { margin-top: 1.1em; }
+  .about h1 { margin-top: 0.3em; font-size: clamp(2.4rem, 4vw, 4.75rem); line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
+  .story { font-size: 1.25em; line-height: 1.32; }
+  .label { font: 400 13px/1.6 Inter, sans-serif; color: #5a544c; }
+  .label span { display: block; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; padding-top: 1rem; border-top: 1px solid rgb(90 84 76 / 0.25); }
+  .links a { padding: 0.7rem 0; text-decoration: underline; text-underline-offset: 6px; }
+  @media (max-width: 899px) { .art { margin: 0.5rem 1.25rem !important; } }
+  @media (min-width: 900px) { .work { flex: 1; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); padding-inline: 3.6vw; } }
+</style>

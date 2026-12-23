@@ -1,10 +1,21 @@
 ---
-interface Props {
+import { venezuelaImpressions } from '~/content/series/venezuela-impressions';
+import { coverOf, shareOf } from '~/content/catalogue';
+
+export interface Props {
   title: string;
-  description?: string;
+  description: string;
+  /** The picture shown where the page is shared. */
+  share?: { url: string; alt: string; width: number; height: number };
+  /** schema.org data for search engines. */
+  data?: Record<string, unknown>;
 }
 
-const { title, description = 'Carolina Amat (CILA) — paintings of Venezuela, of birds, of cities remembered.' } = Astro.props;
+const cover = coverOf(venezuelaImpressions);
+const { title, description, share = shareOf(venezuelaImpressions, cover.image, cover.alt), data } = Astro.props;
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const canonical = absolute(Astro.url.pathname);
+const json = data && JSON.stringify({ '@context': 'https://schema.org', url: canonical, ...data }).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -16,7 +27,15 @@ const { title, description = 'Carolina Amat (CILA) — paintings of Venezuela, o
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CILA" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={absolute(share.url)} />
+    <meta property="og:image:width" content={String(share.width)} />
+    <meta property="og:image:height" content={String(share.height)} />
+    <meta property="og:image:alt" content={share.alt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href={canonical} />
+    {json && <script type="application/ld+json" is:inline set:html={json} />}
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

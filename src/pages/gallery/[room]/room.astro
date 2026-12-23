@@ -17,7 +17,7 @@ planTour(layout, 'desktop');
 planTour(layout, 'mobile');
 ---
 
-<Base title={`Room ${room.number} · ${room.collection.title} — CILA`}>
+<Base title={`Room ${room.number} · ${room.collection.title} — CILA`} description={`Walk through ${room.collection.title} in 3D. ${room.collection.description}`}>
   <!-- client:only because three.js + ScrollTrigger require the browser. -->
   <GalleryRoom client:only="vue" roomId={room.id} />
   <Viewer collection={room.collection} />

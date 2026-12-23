@@ -5,7 +5,7 @@ Images live in one folder per collection, `public/paintings/<collection-id>/`. A
 ## Requirements
 
 - **Format:** WebP or JPEG, sRGB
-- **Size:** 1200–2500px on the long edge. Some Past Works are smaller because the artist's site has no larger file
+- **Size:** 1200–2500px on the long edge. Many Past Works are 300–630px because the artist's site has no larger file
 - **Crop:** to the painting itself, in its true proportions
 - **Name:** kebab-case after the artwork, e.g. `flying-over-the-jails.webp`, with a suffix for group members or panels, e.g. `happy-birds-sad-city-ghost.webp`
 
@@ -13,10 +13,10 @@ The artwork's ID is separate from the filename, so a file can be renamed by upda
 
 ## Aspect
 
-Every image record needs `aspect`, the file's width divided by its height to three decimals:
+Every image record needs the file's `width` in pixels, and `aspect`, its width divided by its height to three decimals:
 
 ```bash
-magick identify -format '%[fx:w/h]' waiting.webp
+magick identify -format '%w %[fx:w/h]' waiting.webp
 ```
 
-`pnpm build` fails if a file is missing or its aspect is off by more than 1%.
+`pnpm build` fails if a file is missing its width is wrong, or its aspect is off by more than 1%.

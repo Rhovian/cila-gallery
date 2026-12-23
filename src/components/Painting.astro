@@ -1,6 +1,6 @@
 ---
 import type { ArtworkImage, Collection } from '~/types';
-import { imageUrl } from '~/content/catalogue';
+import { picture } from '~/content/catalogue';
 
 // A stretched canvas on the wall, in daylight from the upper left.
 interface Props {
@@ -9,16 +9,17 @@ interface Props {
   /** From `frameStyle`. */
   framing?: string;
   alt: string;
+  sizes: string;
   lazy?: boolean;
 }
-const { collection, image, framing = '', alt, lazy } = Astro.props;
+const { collection, image, framing = '', alt, sizes, lazy } = Astro.props;
 ---
 
 <div class="painting mount" style={`--aspect:${image.aspect};${framing}`}>
   <i class="ambient"></i>
   <i class="cast"></i>
   <i class="contact"></i>
-  <img src={imageUrl(collection, image)} alt={alt} loading={lazy ? 'lazy' : 'eager'} />
+  <img {...picture(collection, image, sizes)} alt={alt} loading={lazy ? 'lazy' : 'eager'} />
 </div>
 
 <style>

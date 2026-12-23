@@ -1,57 +1,69 @@
 ---
 import Hung from '~/components/Hung.astro';
+import Viewer from '~/components/Viewer.astro';
 import Wall from '~/layouts/Wall.astro';
 import { collections, rooms } from '~/content';
+import { coverOf, shareOf, surfacesOf } from '~/content/catalogue';
+import type { Artwork, Group } from '~/types';
 
 export function getStaticPaths() {
-  // Venezuela Impressions has a page of its own.
-  return collections.filter((c) => c.id !== 'venezuela-impressions').map((collection) => ({ params: { collection: collection.id }, props: { collection } }));
+  // These have pages of their own.
+  const own = ['venezuela-impressions', 'oman-impressions'];
+  return collections.filter((c) => !own.includes(c.id)).map((collection) => ({ params: { collection: collection.id }, props: { collection } }));
 }
 
 const { collection } = Astro.props;
-const { title, description, statement, links = [], artworks } = collection;
-const cover = artworks.find((a) => a.id === collection.cover)!;
-const [second, ...rest] = artworks.filter((a) => a !== cover);
+const { title, description, artworks, groups } = collection;
+const { image, alt } = coverOf(collection);
+const byId = (id: string) => artworks.find((a) => a.id === id)!;
+// One section for each group, or for the whole collection. The first row leads the page.
+const sections: Partial<Group>[] = groups.length ? groups : [{ artworks: artworks.map((a) => a.id) }];
+const square = (a: Artwork) => surfacesOf(a).every(({ image }) => Math.abs(image.aspect - 1) < 0.03);
 ---
 
-<Wall title={`${title} — CILA`}>
+<Wall title={`${title} — CILA`} description={description} share={shareOf(collection, image, alt)} current="gallery">
   <div class="collection">
     <header>
       <a href="/gallery" class="font-sans text-[11px] uppercase tracking-widest text-ink-600 hover:text-ink-800">← Works</a>
       <h1 class="font-serif font-normal">{title}</h1>
+      <nav class="actions font-sans text-[12px] tracking-wide" aria-label={title}>
+        {groups.length > 1 && groups.map(({ id, title, artworks }) => <a href={`#${id}`}>{title} · {artworks.length} works</a>)}
+        {rooms.filter((r) => r.collection === collection).map((r) => <a href={`/gallery/${r.id}/room`}>Enter Room {r.number} →</a>)}
+      </nav>
     </header>
 
-    <div class="lead">
-      <Hung collection={collection} artwork={cover} />
-      <div class="beside">
-        {description && <p class="font-serif text-[1.5rem] italic leading-snug text-ink-700">{description}</p>}
-        <div class="actions font-sans text-[12px] uppercase tracking-wider">
-          {rooms.filter((r) => r.collection === collection).map((r) => (
-            <a href={`/gallery/${r.id}/room`}>Enter Room {r.number} →</a>
-          ))}
-          {links.map(({ label, href }) => <a href={href}>{label} ↗</a>)}
-        </div>
-        {second && <Hung collection={collection} artwork={second} />}
-      </div>
-    </div>
-
-    {statement && (
-      <section class="statement font-serif text-[1.2rem] leading-[1.6] text-ink-700">
-        <h2 class="mb-6 font-sans text-[11px] uppercase tracking-widest text-ink-600">Artist statement</h2>
-        <div>{statement.split(/\n\s*\n/).map((p) => <p>{p}</p>)}</div>
+    {sections.map(({ id, title, story, artworks = [], rows = [{ artworks }] }, i) => (
+      <section id={id} class="part">
+        {title && (
+          <header class="series">
+            <h2 class="font-serif">{title}</h2>
+            {story && <p class="font-serif text-[1.35rem] italic leading-snug text-ink-700">{story}</p>}
+          </header>
+        )}
+        {rows.map((row, r) => {
+          const works = row.artworks.map(byId);
+          const squares = works.every(square);
+          return (
+            <div>
+              {row.note && <p class="note font-serif text-[1.35rem] italic leading-snug text-ink-700">{row.note}</p>}
+              <div class:list={['rows', { single: works.length <= 3, squares, first: i + r === 0 }]}>
+                {works.map((artwork) => <Hung collection={collection} artwork={artwork} lazy={i + r > 0} sizes={squares ? '(max-width: 767px) 45vw, 280px' : `(max-width: 767px) 90vw, ${Math.round(90 / Math.min(works.length, 3) * 1.3)}vw`} />)}
+              </div>
+            </div>
+          );
+        })}
       </section>
-    )}
-
-    {rest.length > 0 && (
-      <div class:list={['rows', { single: rest.length <= 3 }]}>
-        {rest.map((artwork) => <Hung collection={collection} artwork={artwork} lazy />)}
-      </div>
-    )}
+    ))}
   </div>
+  <Viewer collection={collection} />
 </Wall>
 
+<script>
+  import '~/gallery/pictures';
+</script>
+
 <style>
-  .collection, .rows, .lead {
+  .collection, .part, .rows {
     display: grid;
     gap: clamp(3.5rem, 6vw, 6rem) clamp(2.25rem, 4.5vw, 5rem);
   }
@@ -65,30 +77,29 @@ const [second, ...rest] = artworks.filter((a) => a !== cover);
     line-height: 0.95;
     letter-spacing: -0.03em;
   }
-  .beside { display: flex; flex-direction: column; gap: 2rem; }
-  .actions { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .note { margin-bottom: 1.75rem; }
+  .part { grid-template-columns: minmax(0, 1fr); scroll-margin-top: 2rem; }
+  .part + .part { padding-top: clamp(2.5rem, 5vw, 5rem); border-top: 1px solid rgb(90 84 76 / 0.25); }
+  .series { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.75rem 3rem; }
+  .series h2 { font-size: clamp(2rem, 3.2vw, 3.5rem); line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; }
+  .series p { max-width: 27em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 1rem 2.25rem; }
+  h1 + .actions { margin-top: 1.75rem; }
+  /* Small studies keep to about the size of their photographs. */
+  .rows.squares { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1.5rem; }
   .actions a { border-bottom: 1px solid currentColor; padding-bottom: 0.35rem; }
-  .statement p + p { margin-top: 1.1em; }
 
   @media (min-width: 768px) {
     .collection { padding-inline: 3.6vw; } /* in line with the nav */
-    /* Rows of about 21rem that stretch to the full width, within reason. */
-    .rows { display: flex; flex-wrap: wrap; }
-    .rows > :global(*) {
-      flex: var(--aspect) 1 calc(var(--aspect) * 21rem);
-      max-width: calc(var(--aspect) * 32rem);
+    /* Rows of about 15rem that stretch to the full width, within reason. */
+    .rows.squares { grid-template-columns: repeat(auto-fill, minmax(13rem, 17.5rem)); gap: clamp(2.5rem, 4vw, 4rem); }
+    .rows:not(.squares) { display: flex; flex-wrap: wrap; }
+    .rows:not(.squares) > :global(*) {
+      flex: var(--aspect) 1 calc(var(--aspect) * 15rem);
+      max-width: calc(var(--aspect) * min(24rem, 62vh));
     }
+    .rows.first.single > :global(*) { max-width: calc(var(--aspect) * min(40rem, 75vh)); }
     .rows.single { flex-wrap: nowrap; }
     .rows.single > :global(*) { flex-basis: 0; }
-    .statement div { columns: 2; column-gap: clamp(2.25rem, 4.5vw, 5rem); max-width: 78rem; }
-    .statement p { break-inside: avoid; }
-  }
-  @media (min-width: 960px) {
-    /* The second painting fills what the text leaves, ending level with the cover. */
-    .lead { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); }
-    .beside > :global(figure) { flex: 1; display: flex; flex-direction: column; }
-    .beside :global(.space) { flex: 1; container-type: size; display: flex; align-items: flex-end; }
-    .beside :global(.painting) { width: min(100cqw, 100cqh * var(--aspect)); }
-    .beside :global(figcaption) { white-space: nowrap; }
   }
 </style>

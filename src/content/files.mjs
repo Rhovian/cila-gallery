@@ -11,6 +11,7 @@ export async function checkImageFiles(collection) {
   await Promise.all(images.map(async (image) => {
     const path = `public${imageUrl(collection, image)}`;
     const { width, height } = await imageMetadata(await readFile(path), path);
+    if (image.width !== width) throw new Error(`[content] ${path}: width is ${image.width}, but the file is ${width}`);
     const actual = width / height;
     if (Math.abs(image.aspect / actual - 1) > 0.01) {
       throw new Error(`[content] ${path}: aspect is ${image.aspect}, but the file is ${actual.toFixed(3)}`);

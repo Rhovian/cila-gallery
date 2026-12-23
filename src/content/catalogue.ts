@@ -28,6 +28,25 @@ export function imageUrl(collection: Collection, image: ArtworkImage): string {
   return `/paintings/${collection.id}/${image.file}`;
 }
 
+/** Widths of the WebP copies that src/pages/paintings makes, never above the file's own. */
+export const copiesOf = ({ width }: ArtworkImage): number[] =>
+  [...new Set([400, 800, 1200, 1600].map((w) => Math.min(w, width)))];
+
+export function copyUrl(collection: Collection, { file }: ArtworkImage, size: number | 'share'): string {
+  return `/paintings/${collection.id}/${size}/${file.replace(/\.\w+$/, size === 'share' ? '.jpg' : '.webp')}`;
+}
+
+/** Attributes for an `<img>` that loads the copy it needs. `src` is the full photograph. */
+export function picture(collection: Collection, image: ArtworkImage, sizes: string) {
+  return { srcset: copiesOf(image).map((w) => `${copyUrl(collection, image, w)} ${w}w`).join(', '), sizes, src: imageUrl(collection, image) };
+}
+
+/** The JPEG shown where a page is shared; not every app reads WebP. */
+export function shareOf(collection: Collection, image: ArtworkImage, alt: string) {
+  const width = Math.min(1200, image.width);
+  return { url: copyUrl(collection, image, 'share'), alt, width, height: Math.round(width / image.aspect) };
+}
+
 /** Display name of an artwork, or one of its panels. The same wherever it hangs. */
 export function nameOf({ title, label }: Artwork, panel?: Panel): string {
   return [title ?? label, panel?.label].filter(Boolean).join(' — ');
@@ -43,8 +62,11 @@ export interface Work {
   /** Its fragment in the collection's URL. */
   id: string;
   title: string;
+  /** Tells it from any other work of the same title, where its picture is not beside it. */
+  fullTitle: string;
   artwork: Artwork;
   story?: string;
+  account?: string;
   views: { artwork: Artwork; image: ArtworkImage }[];
 }
 
@@ -53,16 +75,23 @@ export function worksOf({ artworks, groups }: Collection): Work[] {
   const works = artworks.map((artwork): Work => {
     const group = groups.find((g) => g.artworks.includes(artwork.id));
     const members = group?.views ? artworks.filter((a) => group.artworks.includes(a.id)) : [artwork];
+    const title = group?.views ? group.title : nameOf(artwork);
+    const shared = artworks.some((a) => a !== artwork && nameOf(a) === title);
     return {
       id: group?.views ? group.id : artwork.id,
-      title: group?.views ? group.title : nameOf(artwork),
+      title,
+      fullTitle: shared ? `${title} (${artwork.dimensions})` : title,
       artwork,
       story: artwork.story ?? group?.story,
+      account: artwork.account ?? group?.account,
       views: members.flatMap((a) => surfacesOf(a).map(({ image }) => ({ artwork: a, image })))
     };
   });
   return works.filter((work, i) => works.findIndex((w) => w.id === work.id) === i);
 }
+
+/** A work's own page, which carries its preview when shared. */
+export const workUrl = (collection: Collection, id: string): string => `/gallery/${collection.id}/${id}/`;
 
 export function coverOf(collection: Collection): { image: ArtworkImage; alt: string } {
   const artwork = collection.artworks.find((a) => a.id === collection.cover)!;

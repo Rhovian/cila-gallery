@@ -9,6 +9,8 @@ export interface ArtworkImage {
   file: string;
   /** Width / height of the file. `pnpm build` checks it against the real image. */
   aspect: number;
+  /** Width of the file in pixels, also checked. */
+  width: number;
 }
 
 /** The first photograph is displayed. Any others are alternates and never hang. */
@@ -51,7 +53,10 @@ export type Artwork = {
   dimensions?: string;
   /** Omitted: bare on the page, black in a room (sculpture stays bare). `false`: bare everywhere. */
   frame?: Frame | false;
+  /** A line or two, for the wall and the page. */
   story?: string;
+  /** The longer telling, in paragraphs. Only the viewer shows it. */
+  account?: string;
 } & (
   | { images: Photographs; panels?: undefined }
   | { panels: Panel[]; images?: undefined }
@@ -64,20 +69,25 @@ export interface Group {
   title: string;
   /** Narrative shared by the whole group. */
   story?: string;
+  account?: string;
   /** The members are photographs of one work. They hang separately but count, and open, as one. */
   views?: true;
   /** Artwork IDs, in hanging order. */
   artworks: string[];
+  /** How the collection page arranges them, with what each row shares. One flowing set if omitted. */
+  rows?: { note?: string; artworks: string[] }[];
 }
 
 export interface Collection {
   id: string;
   title: string;
-  description?: string;
-  /** Full artist statement, longer than `description`. */
+  /** Also describes the collection to search engines. */
+  description: string;
+  /** Sold to raise funds for children in Venezuela; changes the wording of inquiries. */
+  fundraiser?: true;
+  /** The artist's statement, or one drawn from it; longer than `description`. */
   statement?: string;
-  /** Related pages on the artist's own site. */
-  links?: { label: string; href: string }[];
+  statementTitle?: string;
   /** ID of the artwork whose photograph represents the collection. */
   cover: string;
   artworks: Artwork[];

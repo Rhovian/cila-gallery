@@ -24,10 +24,12 @@ Key routes:
 
 - `/` — landing page
 - `/gallery` — Works, one full-bleed cover per collection
+- `/gallery/<collection-id>/<work-id>` — a work on its own page, for sharing; its preview is that work's photograph
 - `/gallery/<collection-id>` — a collection; `/gallery#<collection-id>` redirects here
-- `/gallery/venezuela-impressions#<work-id>` — a work, open in the artwork viewer; also works on the room's URL
+- `/gallery/<collection-id>#<work-id>` — a work, open in the artwork viewer; also works on the room's URL
 - `/gallery/<room-id>/room` — a room, the 3D experience
-- `/about`, `/cv`, `/contact` — content pages (currently stubs)
+- `/about`, `/cv`, `/contact` — about the artist. Their words are in `src/pages/`; the email is in `src/content/inquiry.ts`
+- Addresses from the artist's earlier site redirect, in `public/_redirects` (Cloudflare Pages)
 
 ## Project structure
 
@@ -50,18 +52,23 @@ src/
 │   ├── tour.ts              # Tour stops and the schedule that times them
 │   ├── choreography.ts      # Scroll and focus → camera and overlay
 │   ├── state.ts             # Reactive state read by the Vue components
-│   ├── viewer.ts            # The artwork viewer, over the collection page or the room
+│   ├── viewer.ts            # The artwork viewer, over a page or the room
+│   ├── pictures.ts          # Opens a page's pictures in the viewer
 │   ├── opening.ts           # Limits the Works transition to Works and Venezuela Impressions
 │   └── init.ts              # Wires renderer, scene, input and choreography
-├── layouts/                 # Base.astro (every page), Wall.astro (collection pages)
+├── layouts/                 # Base.astro (every page), Wall.astro (plaster, nav and footer),
+│                            # Page.astro (About, CV and Contact)
 ├── styles/opening.css       # Works panel → Venezuela Impressions transition
 ├── components/              # GalleryRoom.vue (canvas host) and its overlays, SiteNav.astro,
 │                            # Painting.astro (a canvas on the wall), Hung.astro (with its caption),
-│                            # Work.astro and Viewer.astro (Venezuela Impressions)
+│                            # Work.astro (Venezuela Impressions), Viewer.astro (every work)
 └── pages/
     ├── gallery.astro        # Works
     ├── gallery/venezuela-impressions.astro # The exhibition, arranged by hand
+    ├── gallery/oman-impressions.astro # Two paintings, between desert and sea
     ├── gallery/[collection].astro # One page per other registered collection
+    ├── gallery/[collection]/[work].astro # One page per work
+    ├── paintings/           # Resized copies of the photographs, made at build time
     └── gallery/[room]/room.astro  # One page per registered room
 ```
 
@@ -89,10 +96,10 @@ References are by ID. Array order matters only in a group's `artworks`, a room's
 2. Add a record to `artworks` in the collection's file under `src/content/series/`:
 
    ```ts
-   { id: 'waiting', title: 'Waiting', images: [{ file: 'waiting.webp', aspect: 0.494 }] }
+   { id: 'waiting', title: 'Waiting', images: [{ file: 'waiting.webp', aspect: 0.494, width: 889 }] }
    ```
 
-`year`, `medium`, `dimensions` and `story` are optional; leave them out when unknown. Use `label` instead of `title` when there is no formal title, with enough to identify the artwork on its own, e.g. "Freedom? No. 2". It reads the same in every group and room. The first image is displayed. Later ones are alternate photographs and never hang.
+`year`, `medium`, `dimensions`, `story` and `account` are optional; leave them out when unknown. `story` is a line or two, shown on the room's wall labels. `account` is the longer telling, in paragraphs, shown only in the viewer. A group can have both. Use `label` instead of `title` when there is no formal title, with enough to identify the artwork on its own, e.g. "Freedom? No. 2". It reads the same in every group and room. The first image is displayed. Later ones are alternate photographs and never hang.
 
 ### Frame an artwork
 
@@ -117,7 +124,7 @@ Percentages are of the picture's shorter side. `depth` and wood grain show only 
 
 Without `frame`, a work is bare on the page and in the viewer. In the room, `medium` decides: canvas and wood float in a black frame, sculpture is bare, and everything else has a plain black frame.
 
-The artwork appears on its collection page. For Venezuela Impressions, also place it in `src/pages/gallery/venezuela-impressions.astro`, in viewer order, and optionally in the collage in `src/pages/index.astro`. An artwork hangs in a room only when a room displays it or its group.
+The artwork appears on its collection page, in the viewer and on a page of its own. If a group has `rows`, add it to one of them too. The build makes smaller copies of each photograph (`src/pages/paintings/`); pages load those, and the viewer loads the full file on a closer look. For Venezuela Impressions, also place it in `src/pages/gallery/venezuela-impressions.astro`, in viewer order, and optionally in the collage in `src/pages/index.astro`. An artwork hangs in a room only when a room displays it or its group.
 
 ### Add a multi-panel piece
 
@@ -127,8 +134,8 @@ Use `panels` instead of `images` when several panels make up one work:
 {
   id: 'example-diptych', title: 'Example',
   panels: [
-    { id: 'left', label: 'Left', images: [{ file: 'example-left.webp', aspect: 0.7 }] },
-    { id: 'right', label: 'Right', images: [{ file: 'example-right.webp', aspect: 0.7 }] }
+    { id: 'left', label: 'Left', images: [{ file: 'example-left.webp', aspect: 0.7, width: 1200 }] },
+    { id: 'right', label: 'Right', images: [{ file: 'example-right.webp', aspect: 0.7, width: 1200 }] }
   ]
 }
 ```
@@ -157,7 +164,7 @@ displays: [{ group: 'freedom-question' }, { artwork: 'waiting' }, { group: 'happ
 
 `columns` hangs a group in rows of that many, read left to right from the top. Without it the group hangs in one row, in walking order.
 
-To add a collection or room, register it in `src/content/index.ts`. The room's `id` is its URL, and its page and link from Works follow. A collection without a room has no entry link. A collection's `description`, `statement` and `links` to other sites are optional. The viewer's inquiry wording is for the Venezuela Impressions fundraiser; revise it in `Viewer.astro` and `inquiry.ts` before adding a room for another collection.
+To add a collection or room, register it in `src/content/index.ts`. The room's `id` is its URL, and its page and link from Works follow. A collection without a room has no entry link. A collection needs a `description`, which search engines also show; `statement` and `statementTitle` are optional. A collection page has a section, with its own link, for each group; `rows` arranges a group and says what each row shares, and square works hang as a grid of small pictures. Oman Impressions, like Venezuela Impressions, has a page of its own. `fundraiser: true` adds the wording about children in Venezuela to inquiries.
 
 ### Override the tour
 
@@ -202,13 +209,14 @@ Then walk the room at desktop and phone widths. [docs/gallery-walkthrough.md](do
 pnpm build
 ```
 
+Set `SITE_URL` to the public address if it is not `https://cila-gallery.pages.dev`; canonical links, sharing previews and the sitemap use it.
+
 Outputs static files to `dist/`. Deploys cleanly to Netlify, Vercel, Cloudflare Pages, or any static host. No server runtime required.
 
 ## Roadmap
 
 - [ ] Remaining 7 collections authored
 - [ ] Transition between rooms
-- [ ] Real artist statement content per collection
 - [ ] Cycling hero on landing page (currently a static placeholder)
 - [ ] 2D archive / works grid view as alternative browse mode
 - [x] Inquiry flow on focus view
