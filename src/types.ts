@@ -1,70 +1,103 @@
 // Domain types for the gallery.
+//
+// Collection: what exists (artworks) and how it is curated into groups.
+// Room: what hangs on the walls, in walking order, and optionally its own tour.
+// None of these depend on the order of the others; references are by ID.
 
-/**
- * One image belonging to a Work.
- * A single painting has exactly one; a diptych / triptych / polyptych has several,
- * hung adjacently on the wall as a cluster.
- */
+/** A photograph. The URL is `/paintings/<collection.id>/<file>`; see `imageUrl`. */
 export interface ArtworkImage {
-  /**
-   * Filename only. The full URL is resolved as `/paintings/<series.id>/<file>`.
-   * e.g. "happy-birds-sad-city-2.webp"
-   */
   file: string;
-  /** Short label distinguishing this panel within the work, e.g. "No. 2", "Ghost". Optional. */
-  panelLabel?: string;
-  /**
-   * Intrinsic aspect ratio (width / height) of the image file.
-   * Baked in so the scene can size the plane before the texture finishes loading;
-   * if omitted, the scene reads it from the loaded texture.
-   */
-  aspect?: number;
+  /** Width / height of the file. `pnpm build` checks it against the real image. */
+  aspect: number;
 }
 
-/**
- * A single work on the wall — one painting, or a multi-panel piece hung as one cluster.
- * The camera comes to rest once per Work, facing the wall it hangs on, and the
- * wall label (year / medium / dimensions / story) reads from here.
- */
-export interface Work {
-  /** Stable kebab-case id. Unique within the series. */
+/** The first photograph is displayed. Any others are alternates and never hang. */
+type Photographs = ArtworkImage[];
+
+/** One physical part of a diptych, triptych, etc. */
+export interface Panel {
+  /** Unique within its artwork. */
   id: string;
-  title: string;
-  /** Year or year range, e.g. "2019" or "2018–2020". Not always known. */
+  label: string;
+  images: Photographs;
+}
+
+/** One work by the artist, whether a single painting or several panels. */
+export type Artwork = {
+  /** Stable kebab-case ID, unique within the collection. Independent of filenames. */
+  id: string;
+  /** Formal title, when known. An artwork without one needs a `label`. */
+  title?: string;
+  /** Identifies an artwork within its group, e.g. "No. 2", "Ghost". */
+  label?: string;
   year?: string;
-  /** Medium, e.g. "Oil on canvas". Not always known. */
   medium?: string;
-  /** Physical dimensions, e.g. "100 × 80 cm". Not always known. */
   dimensions?: string;
-  /** Wall-label / context text, shown when the camera rests in front of the work. */
   story?: string;
-  /** One or more images. Length > 1 ⇒ multi-panel, hung adjacently as a cluster. */
-  images: ArtworkImage[];
-}
+} & (
+  | { images: Photographs; panels?: undefined }
+  | { panels: Panel[]; images?: undefined }
+);
 
-export interface SeriesIntro {
-  eyebrow: string;
-  body: string;
-}
-
-export interface Series {
+/** Independent artworks shown together. */
+export interface Group {
+  /** Unique within the collection, and distinct from its artwork IDs. */
   id: string;
-  /** Roman-numeral or arabic room number for display. */
-  number: string;
   title: string;
-  intro: SeriesIntro;
-  /** Full artist statement for the series — longer-form than `intro.body`. */
-  statement?: string;
-  works: Work[];
+  /** Narrative shared by the whole group. */
+  story?: string;
+  /** Artwork IDs, in hanging order. */
+  artworks: string[];
 }
 
-/** Position on the timeline of a pinned narrative moment. */
-export interface Moment {
-  /** 0–1 along the room's scroll timeline. */
-  progress: number;
-  /** Index into `Series.works`, or null for the room intro. */
-  workIndex: number | null;
+export interface Collection {
+  id: string;
+  title: string;
+  description: string;
+  /** Full artist statement, longer than `description`. */
+  statement?: string;
+  /** ID of the artwork whose photograph represents the collection. */
+  cover: string;
+  artworks: Artwork[];
+  groups: Group[];
+}
+
+export interface Narrative {
   eyebrow?: string;
   title?: string;
   body?: string;
+}
+
+export type DisplayRef = { artwork: string } | { group: string };
+
+export type TourStop =
+  | { group: string }
+  | { artwork: string; panel?: string }
+  | { narrative: Narrative };
+
+export type TourMode = 'desktop' | 'mobile';
+
+export interface Room {
+  /** Also the public URL: `/gallery/<id>/room`. */
+  id: string;
+  /** Roman or arabic numeral, recorded only here. */
+  number: string;
+  /** Collection ID. */
+  collection: string;
+  /** What hangs in the room, in walking order. */
+  displays: DisplayRef[];
+  /** Replaces the default stops that follow the introduction, per viewing mode. */
+  tour?: Partial<Record<TourMode, TourStop[]>>;
+}
+
+/** A `DisplayRef` with its references looked up. */
+export interface Display {
+  group?: Group;
+  artworks: Artwork[];
+}
+
+/** A `Room` with its references looked up. */
+export interface ResolvedRoom extends Omit<Room, 'collection' | 'displays'> {
+  collection: Collection;
+  displays: Display[];
 }

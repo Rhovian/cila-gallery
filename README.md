@@ -5,8 +5,8 @@ A scroll-driven virtual gallery for Carolina Amat (CILA), built with Astro, Vue,
 ## Stack
 
 - **Astro** — site shell, static page generation, multi-page routing
-- **Vue 3** — interactive UI islands inside the gallery (overlay, focus modal)
-- **GSAP + ScrollTrigger** — camera choreography, scroll scrubbing, eased per-painting motion
+- **Vue 3** — interactive UI islands inside the gallery (overlay, progress, scroll hint)
+- **GSAP + ScrollTrigger** — scroll position, pinning and easing curves
 - **three.js** — 3D scene rendering
 - **Tailwind CSS** — styling with a custom warm palette
 - **TypeScript** — strict mode across all source
@@ -14,8 +14,8 @@ A scroll-driven virtual gallery for Carolina Amat (CILA), built with Astro, Vue,
 ## Quick start
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 Then visit the URL Astro prints (usually `http://localhost:4321`).
@@ -23,100 +23,134 @@ Then visit the URL Astro prints (usually `http://localhost:4321`).
 Key routes:
 
 - `/` — landing page
-- `/gallery` — Room I (Venezuela Impressions), the 3D experience
+- `/gallery` — Works, listing each collection; `/gallery#<collection-id>` opens one
+- `/gallery/<room-id>/room` — a room, the 3D experience
 - `/about`, `/cv`, `/contact` — content pages (currently stubs)
 
 ## Project structure
 
 ```
-cila-gallery/
-├── astro.config.mjs        # Astro config with Vue + Tailwind integrations
-├── tailwind.config.mjs     # Custom palette and typography tokens
-├── tsconfig.json           # Strict TS, ~/* path alias to src/
-├── public/
-│   └── paintings/          # Drop real painting images here
-└── src/
-    ├── components/         # Vue components
-    │   ├── GalleryRoom.vue     # Hosts the canvas, mounts the scene
-    │   ├── GalleryOverlay.vue  # Pinned text that fades in per moment
-    │   ├── FocusModal.vue      # Click-to-focus painting view
-    │   ├── ScrollHint.vue      # "Scroll to enter" prompt
-    │   └── ProgressBar.vue     # Top-of-room progress indicator
-    ├── content/
-    │   ├── index.ts            # Series barrel export
-    │   └── series/
-    │       └── venezuela-impressions.ts
-    ├── gallery/
-    │   ├── init.ts             # Initializer — wires renderer, scene, choreography
-    │   ├── scene.ts            # Room geometry + painting placement
-    │   ├── choreography.ts     # GSAP timeline + ScrollTrigger setup
-    │   ├── moments.ts          # Maps timeline state to overlay text
-    │   └── state.ts            # Reactive shared state (Vue + GSAP read/write)
-    ├── layouts/
-    │   └── Base.astro          # Shared HTML scaffold, fonts, meta
-    ├── pages/
-    │   ├── index.astro         # Landing
-    │   ├── gallery.astro       # Hosts <GalleryRoom client:only="vue" />
-    │   ├── about.astro
-    │   ├── cv.astro
-    │   └── contact.astro
-    ├── styles/                 # Reserved for future global CSS
-    ├── types.ts                # Domain types (Painting, Series, Moment)
-    └── env.d.ts
+src/
+├── types.ts                 # Authoring types: Collection, Artwork, Panel, Group, Room, TourStop
+├── content/
+│   ├── index.ts             # Registers collections and rooms
+│   ├── series/              # One file per collection: artworks and groups
+│   ├── rooms.ts             # What hangs in each room, and any authored tours
+│   ├── catalogue.ts         # Validates content, looks up references, names and image URLs
+│   └── files.mjs            # Build-time check of image files and aspects
+├── gallery/
+│   ├── layout.ts            # Where every painting hangs
+│   ├── scene.ts             # three.js geometry for the room and displays
+│   ├── labels.ts            # Words for the wall plaque and the overlay
+│   ├── tour.ts              # Tour stops and the schedule that times them
+│   ├── choreography.ts      # Scroll and focus → camera and overlay
+│   ├── state.ts             # Reactive state read by the Vue components
+│   └── init.ts              # Wires renderer, scene, input and choreography
+├── components/              # GalleryRoom.vue (canvas host), its overlays, SiteNav.astro
+└── pages/
+    ├── gallery.astro        # Works
+    └── gallery/[room]/room.astro  # One page per registered room
 ```
 
 ## Architecture
 
-The gallery is a single Vue island mounted inside an otherwise static Astro page. The island wraps a three.js canvas and several reactive UI overlays.
-
-**Data flow:**
+The room is a single Vue island inside an otherwise static Astro site.
 
 ```
-User scrolls
-   ↓
-ScrollTrigger updates timeline progress (0-1)
-   ↓
-GSAP timeline tweens cameraState (z, sway)
-   ↓
-Render loop applies cameraState → camera position
-   ↓
-ScrollTrigger.onUpdate writes progress to galleryState (Vue reactive)
-   ↓
-Vue components (overlay, modal) re-render based on activeMomentIndex
+collection + room → layoutRoom → planTour → scheduleTour
+                        ↓                        ↓
+                   three.js scene     scroll position → phase → camera + overlay
 ```
 
-**Shared state** (`src/gallery/state.ts`) is the single source of truth. The three.js side and the Vue side both read from it; only mutators write to it. Components consume `readonly(state)` so they can't mutate it directly — all writes go through `setProgress`, `setActiveMoment`, `focusPainting`, etc.
+`scheduleTour` is the only source of timing. The scroll distance, camera motion, active label and the position used to return to a stop all read from it. The choreography writes `galleryState`; Vue components only read it.
 
-**Why GSAP for camera motion** — the previous prototype used hand-rolled exponential smoothing on raw scroll input. GSAP's ScrollTrigger handles smoothing, scrub lag, pin behavior, and per-painting easing in a way that's both more declarative and more cinematic. Each painting gets approach + linger phases; transitions between paintings have their own ease curve. Easy to tune in `choreography.ts`.
+Phones (below 768px) visit each painting full-screen. Wider screens view each display from the corridor and can click a painting to move closer. Crossing the breakpoint replans the tour and keeps the current subject.
 
-**Why Vue islands instead of vanilla DOM** — the overlay and modal both have non-trivial state (which moment is active, which painting is focused, transition states) that's a pain to manage manually. Vue's `<Transition>` plus `computed` derivations handle it cleanly. Astro's `client:only="vue"` directive keeps Vue out of the static pages and only loads it on `/gallery`.
+## Authoring content
 
-**Why Astro instead of Vite alone** — proper static site generation for the content pages (landing, about, CV, contact), per-page meta tags for OG previews, file-based routing without Next/Nuxt overhead, and the islands architecture for the gallery page. Lighthouse scores stay high because most of the site ships zero JavaScript.
+References are by ID. Array order matters only in a group's `artworks`, a room's `displays`, an artwork's `panels` and `images`, and an authored tour.
 
-## Adding paintings
+### Add an artwork
 
-1. Drop image files into `public/paintings/` (specs in that folder's README).
-2. In the appropriate series file under `src/content/series/`, set the painting's `image` field to the filename:
+1. Add the image to `public/paintings/<collection-id>/` ([asset requirements](public/paintings/README.md)).
+2. Add a record to `artworks` in the collection's file under `src/content/series/`:
+
    ```ts
-   {
-     id: 'helicoide-1',
-     image: 'helicoide-1.jpg',  // was null
-     // ...
-   }
+   { id: 'waiting', title: 'Waiting', images: [{ file: 'waiting.webp', aspect: 0.494 }] }
    ```
-3. Once `image` is set, the placeholder fields are unused.
 
-## Adding a new series (room)
+`year`, `medium`, `dimensions` and `story` are optional; leave them out when unknown. Use `label` instead of `title` for a group member with no formal title. The first image is displayed. Later ones are alternate photographs and never hang.
 
-1. Create a new file under `src/content/series/` following the shape of `venezuela-impressions.ts`.
-2. Add it to `src/content/index.ts` in the `allSeries` array.
-3. Either add a new Astro page (e.g. `src/pages/gallery/sailing.astro`) that mounts `<GalleryRoom seriesId="sailing-in-my-memories" />`, or generalize the existing `gallery.astro` to accept the series ID via the URL.
+The artwork appears in the home collage at once. It hangs only when a room displays it or its group.
+
+### Add a multi-panel piece
+
+Use `panels` instead of `images` when several panels make up one work:
+
+```ts
+{
+  id: 'example-diptych', title: 'Example',
+  panels: [
+    { id: 'left', label: 'Left', images: [{ file: 'example-left.webp', aspect: 0.7 }] },
+    { id: 'right', label: 'Right', images: [{ file: 'example-right.webp', aspect: 0.7 }] }
+  ]
+}
+```
+
+### Form a group
+
+Add independent artworks shown together to `groups` in the collection. A shared `story` belongs here:
+
+```ts
+{ id: 'freedom-question', title: 'Freedom?', artworks: ['freedom-question-1', 'freedom-question-2'] }
+```
+
+### Choose a cover
+
+Set the collection's `cover` to an artwork ID.
+
+### Arrange a room
+
+Order `displays` in `src/content/rooms.ts`. Spacing and wall sides are automatic. An artwork can hang only once per room.
+
+```ts
+displays: [{ group: 'freedom-question' }, { artwork: 'waiting' }]
+```
+
+To add a collection or room, register it in `src/content/index.ts`. The room's `id` is its URL, and its page and link from Works follow. A collection without a room has no entry link.
+
+### Override the tour
+
+By default desktop stops at each display, and phones stop at each artwork or panel. Set `tour.desktop`, `tour.mobile` or both to replace those stops. The introduction always comes first.
+
+```ts
+tour: {
+  desktop: [
+    { group: 'happy-birds-sad-city' },
+    { narrative: { title: 'Interlude', body: 'Text for this stop.' } },
+    { artwork: 'happy-birds-sad-city-ghost' },
+    { artwork: 'example-diptych', panel: 'left' }
+  ]
+}
+```
+
+A subject can be visited more than once, but it must hang in the room.
+
+### Verify
+
+```bash
+pnpm check
+pnpm test
+pnpm build   # also reports bad references, missing files and wrong aspects
+```
+
+Then walk the room at desktop and phone widths. [docs/gallery-walkthrough.md](docs/gallery-walkthrough.md) lists what to check.
 
 ## Customization
 
-- **Camera choreography** — `src/gallery/choreography.ts`. Per-painting eases, linger times, sway parameters.
-- **Room dimensions** — `ROOM` const in `src/gallery/scene.ts`.
-- **Painting size on wall** — `PAINTING_W`, `PAINTING_H` in `src/gallery/scene.ts`. Currently fixed; could be made per-painting if accurate physical scale matters.
+- **Camera choreography** — `src/gallery/tour.ts` for durations and scroll distance; `src/gallery/choreography.ts` for eases, framing and sway.
+- **Room dimensions** — `ROOM` const in `src/gallery/layout.ts`.
+- **Painting size on wall** — `SURFACE_HEIGHT`, `MAX_DISPLAY_WIDTH` in `src/gallery/layout.ts`. All paintings hang at one height, scaled down in wide displays; physical dimensions are not used.
 - **Wall color, lighting, fog** — `src/gallery/scene.ts` and `src/gallery/init.ts`. Test against real images before committing — color tuning should be informed by the actual paintings.
 - **Palette** — `tailwind.config.mjs`. Cream + ink families.
 - **Typography** — Cormorant Garamond (serif) and Inter (sans), loaded from Google Fonts in `Base.astro`.
@@ -124,18 +158,16 @@ Vue components (overlay, modal) re-render based on activeMomentIndex
 ## Build & deploy
 
 ```bash
-npm run build
+pnpm build
 ```
 
 Outputs static files to `dist/`. Deploys cleanly to Netlify, Vercel, Cloudflare Pages, or any static host. No server runtime required.
 
 ## Roadmap
 
-- [ ] Real painting textures + color tuning pass
-- [ ] Remaining 7 series authored
-- [ ] Lobby / hub that links to each room
+- [ ] Remaining 7 collections authored
 - [ ] Transition between rooms
-- [ ] Real artist statement content per series
+- [ ] Real artist statement content per collection
 - [ ] Cycling hero on landing page (currently a static placeholder)
 - [ ] 2D archive / works grid view as alternative browse mode
 - [ ] Inquiry flow on focus view

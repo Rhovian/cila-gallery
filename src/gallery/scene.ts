@@ -1,8 +1,8 @@
 // Three.js scene construction.
 //
 // Builds the room shell (floor, ceiling, walls), a deliberately tiny lighting
-// rig, and one cluster of framed painting planes per Work, positioned from the
-// precomputed SeriesLayout.
+// rig, and the framed paintings and plaque of each display, positioned from the
+// precomputed RoomLayout.
 //
 // Performance note: this scene is *static* (only the camera moves) and has to
 // run on phones, so we do not light it with dozens of real spotlights. Instead:
@@ -16,22 +16,16 @@
 // Total real lights: one hemisphere + two directionals.
 
 import * as THREE from 'three';
-import type { Series, Work } from '~/types';
-import { ART_CENTER_Y, type SeriesLayout, type WorkLayout } from './layout';
+import type { Collection } from '~/types';
+import { imageUrl } from '~/content/catalogue';
+import { artworkLabel, groupLabel, type Label } from './labels';
+import { ART_CENTER_Y, ROOM, type DisplayLayout } from './layout';
 
-export const ROOM = {
-  /** Corridor width (x). Paintings hang on the walls at ±width/2. */
-  width: 6,
-  /** Ceiling height (y). */
-  height: 4
-} as const;
-
-const WALL_OFFSET = 0.05;            // painting plane's distance off the wall (m); sits just proud of the frame
-const FRAME_BORDER = 0.05;           // frame border around a panel (m)
+const FRAME_BORDER = 0.05;           // frame border around a painting (m)
 const FRAME_DEPTH = 0.045;           // how far the frame box protrudes from the wall (m)
 const CEILING_FIXTURE_SPACING = 6.5; // distance between ceiling light fixtures along the corridor (m)
 const PLAQUE_Y = 1.18;               // hanging height of the wall placard (m)
-const WALL_GLOW_RISE = 0.22;         // how far above a panel's centre its light pool peaks (m)
+const WALL_GLOW_RISE = 0.22;         // how far above a painting's centre its light pool peaks (m)
 
 // ---- procedural textures (built once, reused) -----------------------------
 
@@ -97,15 +91,15 @@ function makeGlowTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-function loadPaintingTexture(seriesId: string, file: string): THREE.Texture {
-  const tex = new THREE.TextureLoader().load(`/paintings/${seriesId}/${file}`);
+function loadPaintingTexture(url: string): THREE.Texture {
+  const tex = new THREE.TextureLoader().load(url);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   return tex;
 }
 
-/** Small wall placard texture: title, year · medium, dimensions, panel count. */
-function makePlaqueTexture(work: Work): THREE.CanvasTexture {
+/** Small wall placard texture: title, credit line, and the story if it fits. */
+function makePlaqueTexture(label: Label): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 288;
@@ -121,15 +115,26 @@ function makePlaqueTexture(work: Work): THREE.CanvasTexture {
   const maxW = canvas.width - 52;
   ctx.fillStyle = '#231d15';
   ctx.font = 'italic 34px Georgia, "Times New Roman", serif';
-  ctx.fillText(work.title, 26, 58, maxW);
+  ctx.fillText(label.title ?? '', 26, 58, maxW);
 
   ctx.fillStyle = '#6c6358';
   ctx.font = '20px Helvetica, Arial, sans-serif';
   let y = 104;
-  const credit = [work.year, work.medium].filter(Boolean).join('   ·   ');
-  if (credit) { ctx.fillText(credit, 26, y, maxW); y += 30; }
-  if (work.dimensions) { ctx.fillText(work.dimensions, 26, y, maxW); y += 30; }
-  if (work.images.length > 1) ctx.fillText(`${work.images.length} works`, 26, y, maxW);
+  const credit = [label.eyebrow, label.credit].filter(Boolean).join(' · ');
+  if (credit) { ctx.fillText(credit, 26, y, maxW); y += 38; }
+
+  // Wrapped by hand: fillText's maxWidth squeezes text onto one line instead.
+  // https://developer.mozilla.org/docs/Web/API/CanvasRenderingContext2D/fillText
+  ctx.font = '20px Georgia, "Times New Roman", serif';
+  const lines = [''];
+  for (const word of label.body?.split(/\s+/) ?? []) {
+    const longer = `${lines.at(-1)} ${word}`.trim();
+    if (ctx.measureText(longer).width > maxW) lines.push(word);
+    else lines[lines.length - 1] = longer;
+  }
+  if (y + (lines.length - 1) * 27 < canvas.height - 16) {
+    lines.forEach((line, i) => ctx.fillText(line, 26, y + i * 27));
+  }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -240,67 +245,43 @@ export function buildRoom(scene: THREE.Scene, roomLength: number, res: SceneReso
   scene.add(fill);
 }
 
-// ---- works ----------------------------------------------------------------
-
-/** Per-painting data carried on the mesh's userData, used by click-to-focus. */
-export interface PaintingUserData {
-  /** +1 if the wall is on the left (painting normal points +x), -1 on the right. */
-  facingInward: number;
-  /** Index of the owning Work within the series (for syncing the wall label). */
-  workIndex: number;
-}
+// ---- displays -------------------------------------------------------------
 
 /**
- * Hang every Work as a cluster of framed panels, each with a plaque and faked
- * light. Returns the painting panel meshes (for raycasting on click).
+ * Hang one display: its framed paintings with faked light, and one plaque.
+ * Returns the painting meshes for raycasting; each has its Surface in userData.
  */
-export function placeWorks(
+export function hangDisplay(
   scene: THREE.Scene,
-  series: Series,
-  layout: SeriesLayout,
+  collection: Collection,
+  display: DisplayLayout,
   res: SceneResources
 ): THREE.Mesh[] {
-  const paintingMeshes: THREE.Mesh[] = [];
-  for (const wl of layout.works) {
-    placeWork(scene, series.id, wl, res, paintingMeshes);
-  }
-  return paintingMeshes;
-}
+  const { wallX, inward, group } = display;
+  const facing = (inward * Math.PI) / 2;
+  const frameCenterX = wallX + inward * (FRAME_DEPTH / 2);
 
-function placeWork(
-  scene: THREE.Scene,
-  seriesId: string,
-  wl: WorkLayout,
-  res: SceneResources,
-  out: THREE.Mesh[]
-): void {
-  const facing = wl.onLeft ? Math.PI / 2 : -Math.PI / 2;
-  // Sign of "into the room" along x from this wall (+1 left wall, -1 right wall).
-  const inward = wl.onLeft ? 1 : -1;
-  const paintingX = wl.wallX + inward * WALL_OFFSET;
-  const frameCenterX = wl.wallX + inward * (FRAME_DEPTH / 2);
-
-  for (const panel of wl.panels) {
-    const z = wl.centerZ + panel.offsetZ;
+  const paintings = display.surfaces.map((surface) => {
+    const { x, z, width, height } = surface;
 
     // Faked spotlight wash on the wall, behind the (opaque) painting, so only the
     // halo around the piece shows — exactly how a wall-washed work looks.
     const wallGlow = new THREE.Mesh(res.unitPlane, res.wallGlowMat);
-    wallGlow.scale.set(panel.width * 1.8, panel.height * 2.4, 1);
-    wallGlow.position.set(wl.wallX + inward * 0.008, ART_CENTER_Y + WALL_GLOW_RISE, z);
+    wallGlow.scale.set(width * 1.8, height * 2.4, 1);
+    wallGlow.position.set(wallX + inward * 0.008, ART_CENTER_Y + WALL_GLOW_RISE, z);
     wallGlow.rotation.y = facing;
     scene.add(wallGlow);
 
     // Spill on the floor at the foot of the wall.
     const floorGlow = new THREE.Mesh(res.unitPlane, res.floorGlowMat);
-    floorGlow.scale.set(1.6, panel.width * 1.5, 1);
+    floorGlow.scale.set(1.6, width * 1.5, 1);
     floorGlow.rotation.x = -Math.PI / 2;
-    floorGlow.position.set(wl.wallX + inward * 0.85, 0.025, z);
+    floorGlow.position.set(wallX + inward * 0.85, 0.025, z);
     scene.add(floorGlow);
 
     // Frame: a shallow box proud of the wall.
     const frame = new THREE.Mesh(
-      new THREE.BoxGeometry(panel.width + FRAME_BORDER * 2, panel.height + FRAME_BORDER * 2, FRAME_DEPTH),
+      new THREE.BoxGeometry(width + FRAME_BORDER * 2, height + FRAME_BORDER * 2, FRAME_DEPTH),
       res.frameMat
     );
     frame.position.set(frameCenterX, ART_CENTER_Y, z);
@@ -310,23 +291,25 @@ function placeWork(
     // The painting itself — unlit, full-colour.
     const mesh = new THREE.Mesh(
       res.unitPlane,
-      new THREE.MeshBasicMaterial({ map: loadPaintingTexture(seriesId, panel.image.file) })
+      new THREE.MeshBasicMaterial({ map: loadPaintingTexture(imageUrl(collection, surface.image)) })
     );
-    mesh.scale.set(panel.width, panel.height, 1);
-    mesh.position.set(paintingX, ART_CENTER_Y, z);
+    mesh.scale.set(width, height, 1);
+    mesh.position.set(x, ART_CENTER_Y, z);
     mesh.rotation.y = facing;
-    mesh.userData = { facingInward: inward, workIndex: wl.index } satisfies PaintingUserData;
+    mesh.userData = { surface };
     scene.add(mesh);
-    out.push(mesh);
-  }
+    return mesh;
+  });
 
-  // Wall plaque, just past the entrance-side (+z) edge of the cluster, hung low.
+  // Wall plaque, just past the entrance-side (+z) edge of the display, hung low.
   // Lambert (not Basic) so it takes the same lighting as the wall it sits on.
-  const plaque = new THREE.Mesh(res.unitPlane, new THREE.MeshLambertMaterial({ map: makePlaqueTexture(wl.work) }));
+  const label = group ? groupLabel(group) : artworkLabel(collection, display.artworks[0]!);
+  const plaque = new THREE.Mesh(res.unitPlane, new THREE.MeshLambertMaterial({ map: makePlaqueTexture(label) }));
   plaque.scale.set(0.52, 0.29, 1);
   // Sits a few cm proud of the wall — far enough off it (and off the wall-glow
   // quad at 0.008) that there's no depth-test tie to flicker over.
-  plaque.position.set(wl.wallX + inward * 0.03, PLAQUE_Y, wl.centerZ + wl.spanZ / 2 + 0.4);
+  plaque.position.set(wallX + inward * 0.03, PLAQUE_Y, display.plaqueZ);
   plaque.rotation.y = facing;
   scene.add(plaque);
+  return paintings;
 }

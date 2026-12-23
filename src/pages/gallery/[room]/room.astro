@@ -1,0 +1,22 @@
+---
+import Base from '~/layouts/Base.astro';
+import GalleryRoom from '~/components/GalleryRoom.vue';
+import { rooms } from '~/content';
+import { layoutRoom } from '~/gallery/layout';
+import { planTour } from '~/gallery/tour';
+
+export function getStaticPaths() {
+  return rooms.map((room) => ({ params: { room: room.id }, props: { room } }));
+}
+
+const { room } = Astro.props;
+// Report an impossible tour stop at build time rather than to a visitor.
+const layout = layoutRoom(room);
+planTour(layout, 'desktop');
+planTour(layout, 'mobile');
+---
+
+<Base title={`Room ${room.number} · ${room.collection.title} — CILA`}>
+  <!-- client:only because three.js + ScrollTrigger require the browser. -->
+  <GalleryRoom client:only="vue" roomId={room.id} />
+</Base>

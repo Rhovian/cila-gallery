@@ -1,11 +1,8 @@
-import type { Series } from '~/types';
-import { venezuelaImpressions } from './series/venezuela-impressions';
+import type { Collection } from '~/types';
+import { resolveCatalogue } from './catalogue.ts';
+import { roomOne } from './rooms.ts';
+import { venezuelaImpressions } from './series/venezuela-impressions.ts';
 
-export const allSeries: Series[] = [
-  venezuelaImpressions
-  // Add additional series here as they're authored.
-];
-
-export function getSeries(id: string): Series | undefined {
-  return allSeries.find((s) => s.id === id);
-}
+// Register new collections and rooms here.
+export const collections: Collection[] = [venezuelaImpressions];
+export const rooms = resolveCatalogue(collections, [roomOne]);

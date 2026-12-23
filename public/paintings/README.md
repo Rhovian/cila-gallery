@@ -1,23 +1,22 @@
-# Paintings directory
+# Paintings
 
-Drop painting images here as JPEGs, then reference them by filename in the matching series file under `src/content/series/`.
+Images live in one folder per collection, `public/paintings/<collection-id>/`. A record in `src/content/series/` refers to each by filename. See "Authoring content" in the [project README](../../README.md).
 
-## Recommended specs
+## Requirements
 
-- **Format:** JPEG, quality 85
-- **Size:** 2048px on the long edge
-- **Color space:** sRGB (embed the profile)
-- **Aspect ratio:** match the actual painting
+- **Format:** WebP, sRGB
+- **Size:** 1200–2000px on the long edge
+- **Crop:** to the painting itself, in its true proportions
+- **Name:** kebab-case after the artwork, e.g. `flying-over-the-jails.webp`, with a suffix for group members or panels, e.g. `happy-birds-sad-city-ghost.webp`
 
-## Naming convention
+The artwork's ID is separate from the filename, so a file can be renamed by updating its `file` field.
 
-Use the painting's `id` from the series file:
+## Aspect
 
+Every image record needs `aspect`, the file's width divided by its height to three decimals:
+
+```bash
+magick identify -format '%[fx:w/h]' waiting.webp
 ```
-helicoide-1.jpg
-spirit-of-freedom.jpg
-```
 
-## Production optimization
-
-For real launch, convert to KTX2 (Basis Universal) using `toktx`. Smaller payload, faster GPU upload. Three.js loader: `KTX2Loader`. Not necessary for initial dev work — JPEGs are fine.
+`pnpm build` fails if a file is missing or its aspect is off by more than 1%.

@@ -1,12 +1,16 @@
 ---
 import Base from '~/layouts/Base.astro';
 import SiteNav from '~/components/SiteNav.astro';
-import { allSeries } from '~/content';
+import { collections } from '~/content';
+import { imageUrl, nameOf, surfacesOf } from '~/content/catalogue';
 
 // Every artwork image, used as the full-viewport collage backdrop. Pad to a
 // multiple of the largest grid (18 cells) so the grid is always fully covered.
-const images = allSeries.flatMap((s) =>
-  s.works.flatMap((w) => w.images.map((img) => ({ src: `/paintings/${s.id}/${img.file}`, alt: w.title })))
+const images = collections.flatMap((c) =>
+  c.artworks.flatMap((a) => surfacesOf(a).map(({ image, panel }) => ({
+    src: imageUrl(c, image),
+    alt: [nameOf(c, a), panel?.label].filter(Boolean).join(' — ')
+  })))
 );
 const cells = Array.from({ length: 18 }, (_, i) => images[i % images.length]).filter(Boolean);
 ---
@@ -40,7 +44,7 @@ const cells = Array.from({ length: 18 }, (_, i) => images[i % images.length]).fi
         href="/gallery"
         class="rounded-sm bg-cream-50 px-8 py-4 font-sans text-[13px] uppercase tracking-wider text-ink-900 transition-colors hover:bg-cream-100"
       >
-        See exhibitions →
+        See the works →
       </a>
     </div>
   </main>

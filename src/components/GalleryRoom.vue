@@ -1,49 +1,31 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 import { initGallery, type GalleryHandle } from '~/gallery/init';
-import { getSeries } from '~/content';
+import { rooms } from '~/content';
 import { galleryState } from '~/gallery/state';
 import GalleryOverlay from './GalleryOverlay.vue';
 import ScrollHint from './ScrollHint.vue';
 import ProgressBar from './ProgressBar.vue';
 
-interface Props {
-  seriesId: string;
-}
-const props = defineProps<Props>();
+const props = defineProps<{ roomId: string }>();
+const room = rooms.find((r) => r.id === props.roomId)!;
 
 const canvasRef = ref<HTMLCanvasElement | null>(null);
 const containerRef = ref<HTMLElement | null>(null);
 let handle: GalleryHandle | null = null;
 
-const roomLabel = computed(() => {
-  const s = galleryState.series;
-  return s ? `Room ${s.number} · ${s.title}` : '';
-});
+// The browser can restore this page whole (bfcache) on Back; start afresh.
+const onPageShow = (e: PageTransitionEvent) => {
+  if (e.persisted) window.location.reload();
+};
 
 onMounted(() => {
-  const series = getSeries(props.seriesId);
-  if (!series) {
-    console.error(`Series not found: ${props.seriesId}`);
-    return;
-  }
-  if (!canvasRef.value || !containerRef.value) return;
-
-  // On phones, hand the choreography a flag so the per-work linger drops into
-  // a fit-to-screen close-up (and steps through panels along the wall) instead
-  // of the wider corridor framing that suits a landscape viewport. Decided
-  // once at mount — switching mid-session would tear down the running timeline.
-  const isMobile = window.matchMedia('(max-width: 767px)').matches;
-
-  handle = initGallery({
-    canvas: canvasRef.value,
-    scrollContainer: containerRef.value,
-    series,
-    isMobile
-  });
+  handle = initGallery(canvasRef.value!, containerRef.value!, room);
+  window.addEventListener('pageshow', onPageShow);
 });
 
 onUnmounted(() => {
+  window.removeEventListener('pageshow', onPageShow);
   handle?.destroy();
 });
 </script>
@@ -59,10 +41,10 @@ onUnmounted(() => {
         href="/gallery"
         class="pointer-events-auto font-sans text-[11px] uppercase tracking-widest text-cream-100/70 transition-colors hover:text-cream-100"
       >
-        ← Exhibitions
+        ← Works
       </a>
-      <div v-if="roomLabel" class="font-sans text-[11px] uppercase tracking-widest text-cream-100/50">
-        {{ roomLabel }}
+      <div class="font-sans text-[11px] uppercase tracking-widest text-cream-100/50">
+        Room {{ room.number }} · {{ room.collection.title }}
       </div>
     </div>
 
