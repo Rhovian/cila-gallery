@@ -8,7 +8,7 @@ const initial = {
   progress: 0,
   /** Words for the current stop or focused painting; null while hidden. */
   label: null as Label | null,
-  /** True once the user has scrolled at all. Drives scroll-hint dismissal. */
+  /** True once the tour has left the entrance, by scrolling or a click. Drives scroll-hint dismissal. */
   hasScrolled: false,
   /** True while the camera is zoomed in on a clicked painting. */
   focused: false

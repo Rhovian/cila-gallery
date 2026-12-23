@@ -68,7 +68,7 @@ Phones (below 768px) visit each painting full-screen. Wider screens view each di
 
 ## Authoring content
 
-References are by ID. Array order matters only in a group's `artworks`, a room's `displays`, an artwork's `panels` and `images`, and an authored tour.
+References are by ID. Array order matters only in a group's `artworks`, a room's `displays`, an artwork's `panels` and `images`, and an authored tour. The home collage also follows the order of `artworks`.
 
 ### Add an artwork
 
@@ -79,9 +79,9 @@ References are by ID. Array order matters only in a group's `artworks`, a room's
    { id: 'waiting', title: 'Waiting', images: [{ file: 'waiting.webp', aspect: 0.494 }] }
    ```
 
-`year`, `medium`, `dimensions` and `story` are optional; leave them out when unknown. Use `label` instead of `title` for a group member with no formal title. The first image is displayed. Later ones are alternate photographs and never hang.
+`year`, `medium`, `dimensions` and `story` are optional; leave them out when unknown. Use `label` instead of `title` when there is no formal title, with enough to identify the artwork on its own, e.g. "Freedom? — No. 2". It reads the same in every group and room. The first image is displayed. Later ones are alternate photographs and never hang.
 
-The artwork appears in the home collage at once. It hangs only when a room displays it or its group.
+The home collage shows the first 18 paintings and panels, taken in order from the registered collections, so an artwork further down does not appear there. An artwork hangs only when a room displays it or its group.
 
 ### Add a multi-panel piece
 
@@ -99,7 +99,7 @@ Use `panels` instead of `images` when several panels make up one work:
 
 ### Form a group
 
-Add independent artworks shown together to `groups` in the collection. A shared `story` belongs here:
+Add independent artworks shown together to `groups` in the collection. A shared `story` belongs here, and is shown for members without their own when they hang with this group:
 
 ```ts
 { id: 'freedom-question', title: 'Freedom?', artworks: ['freedom-question-1', 'freedom-question-2'] }

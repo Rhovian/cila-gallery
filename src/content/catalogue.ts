@@ -1,7 +1,7 @@
 // Validates authored content and looks up its references. Every failure names
 // the collection or room at fault, and stops `astro dev` and `astro build`.
 
-import type { Artwork, ArtworkImage, Collection, Group, Panel, ResolvedRoom, Room } from '~/types';
+import type { Artwork, ArtworkImage, Collection, Panel, ResolvedRoom, Room } from '~/types';
 
 function fail(where: string, problem: string): never {
   throw new Error(`[content] ${where}: ${problem}`);
@@ -27,19 +27,14 @@ export function imageUrl(collection: Collection, image: ArtworkImage): string {
   return `/paintings/${collection.id}/${image.file}`;
 }
 
-export function groupOf(collection: Collection, artwork: Artwork): Group | undefined {
-  return collection.groups.find((g) => g.artworks.includes(artwork.id));
-}
-
-/** Display name. An untitled group member borrows its group's: "Freedom? — No. 2". */
-export function nameOf(collection: Collection, artwork: Artwork): string {
-  const title = artwork.title ?? groupOf(collection, artwork)?.title;
-  return [title, artwork.label].filter(Boolean).join(' — ');
+/** Display name of an artwork, or one of its panels. The same wherever it hangs. */
+export function nameOf({ title, label }: Artwork, panel?: Panel): string {
+  return [title ?? label, panel?.label].filter(Boolean).join(' — ');
 }
 
 export function coverOf(collection: Collection): { src: string; alt: string } {
   const artwork = collection.artworks.find((a) => a.id === collection.cover)!;
-  return { src: imageUrl(collection, surfacesOf(artwork)[0]!.image), alt: nameOf(collection, artwork) };
+  return { src: imageUrl(collection, surfacesOf(artwork)[0]!.image), alt: nameOf(artwork) };
 }
 
 function validateCollection({ id, artworks, groups, cover }: Collection): void {

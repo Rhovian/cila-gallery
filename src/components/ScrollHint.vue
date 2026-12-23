@@ -10,7 +10,7 @@ import { galleryState } from '~/gallery/state';
     leave-to-class="opacity-0"
   >
     <div
-      v-if="!galleryState.hasScrolled"
+      v-if="!galleryState.hasScrolled && !galleryState.focused"
       class="pointer-events-none absolute bottom-8 left-1/2 z-10 -translate-x-1/2 animate-pulse font-sans text-[11px] uppercase tracking-widest text-cream-100/70"
     >
       Scroll to enter ↓

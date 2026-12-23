@@ -15,7 +15,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { TourMode } from '~/types';
 import { artworkLabel } from './labels';
 import { ART_CENTER_Y, ROOM, extentOf, type RoomLayout, type Surface } from './layout';
-import { resetState, updateState } from './state';
+import { galleryState, resetState, updateState } from './state';
 import {
   closestVisit, holdProgress, phaseAt, planTour, scheduleTour,
   type Phase, type Schedule, type Visit
@@ -110,9 +110,9 @@ export function setupCameraChoreography(
     // A phone close-up fills the screen, so its label shows only while moving.
     const hidden = mode === 'mobile' && phase.kind === 'hold' && phase.visit.surfaces.length > 0;
     const label = focused
-      ? artworkLabel(layout.room.collection, focused.artwork, focused.panel)
+      ? artworkLabel(focused.artwork, focused.display.group, focused.panel)
       : hidden ? null : phase.visit.label;
-    updateState({ progress, label, focused: !!focused });
+    updateState({ progress, label, focused: !!focused, hasScrolled: galleryState.hasScrolled || progress > 0.005 });
   };
 
   plan();
@@ -123,7 +123,6 @@ export function setupCameraChoreography(
   // The last scroll position we know about, so onUpdate can tell a user scroll
   // from our own parking.
   let lastScroll = 0;
-  let parking = false;
 
   ScrollTrigger.clearScrollMemory('manual'); // every visit starts at the entrance
   window.scrollTo(0, 0);
@@ -134,13 +133,11 @@ export function setupCameraChoreography(
     pin: true,
     anticipatePin: 1,
     onUpdate: (self) => {
-      if (parking) return;
       const scroll = self.scroll();
       progress = self.progress;
       if (Math.abs(scroll - lastScroll) > 1) {
         focused = null;
         subject = phaseAt(schedule, progress).visit;
-        if (progress > 0.005) updateState({ hasScrolled: true });
       }
       lastScroll = scroll;
       sync();
@@ -150,12 +147,10 @@ export function setupCameraChoreography(
 
   /** Move the scroll to a visit without it counting as the user scrolling. */
   const park = (visit: Visit) => {
-    parking = true;
     trigger.refresh(); // the scroll distance may have changed with the mode
     progress = holdProgress(schedule, visit);
     trigger.scroll(trigger.start + progress * (trigger.end - trigger.start));
     lastScroll = trigger.scroll(); // re-read in case the browser rounded
-    parking = false;
   };
 
   const cam = { ...goal };

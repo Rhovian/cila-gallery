@@ -303,7 +303,7 @@ export function hangDisplay(
 
   // Wall plaque, just past the entrance-side (+z) edge of the display, hung low.
   // Lambert (not Basic) so it takes the same lighting as the wall it sits on.
-  const label = group ? groupLabel(group) : artworkLabel(collection, display.artworks[0]!);
+  const label = group ? groupLabel(group) : artworkLabel(display.artworks[0]!);
   const plaque = new THREE.Mesh(res.unitPlane, new THREE.MeshLambertMaterial({ map: makePlaqueTexture(label) }));
   plaque.scale.set(0.52, 0.29, 1);
   // Sits a few cm proud of the wall — far enough off it (and off the wall-glow

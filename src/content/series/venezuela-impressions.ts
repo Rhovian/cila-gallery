@@ -21,8 +21,8 @@ export const venezuelaImpressions: Collection = {
 
 My heart has always remained with the people of Venezuela who continue to suffer. For this reason, I began working on a series titled "Colorless Liberation". While the sociopolitical subject matter of this body of works carries dark and oppressive weight, I introduced a symbol deeply significant to Venezuela: the vibrant parrot known as the Guacamaya. This symbol represents the belief that, even in midst of darkness, glimmers of hope and resilience can still emerge for many Venezuelans.`,
   artworks: [
-    { id: 'flying-over-the-helicoide-1', label: 'No. 1', images: [{ file: 'flying-over-the-helicoide.webp', aspect: 1.294 }] },
-    { id: 'flying-over-the-helicoide-2', label: 'No. 2', images: [{ file: 'flying-over-the-helicoide-2.webp', aspect: 1.309 }] },
+    { id: 'flying-over-the-helicoide-1', label: 'Flying over the Helicoide — No. 1', images: [{ file: 'flying-over-the-helicoide.webp', aspect: 1.294 }] },
+    { id: 'flying-over-the-helicoide-2', label: 'Flying over the Helicoide — No. 2', images: [{ file: 'flying-over-the-helicoide-2.webp', aspect: 1.309 }] },
     {
       id: 'flying-over-the-jails',
       title: 'Flying over the Jails',
@@ -35,17 +35,17 @@ My heart has always remained with the people of Venezuela who continue to suffer
       story: 'The macaw, our national bird, in flight against a sky that is also a sea.',
       images: [{ file: 'spirit-of-liberity.webp', aspect: 0.562 }]
     },
-    { id: 'happy-birds-sad-city-1', label: 'No. 1', images: [{ file: 'happy-birds-sad-city.webp', aspect: 1.202 }] },
-    { id: 'happy-birds-sad-city-2', label: 'No. 2', images: [{ file: 'happy-birds-sad-city-2.webp', aspect: 1.213 }] },
-    { id: 'happy-birds-sad-city-3', label: 'No. 3', images: [{ file: 'happy-birds-sad-city-3.webp', aspect: 1.105 }] },
-    { id: 'happy-birds-sad-city-ghost', label: 'Ghost', images: [{ file: 'happy-birds-sad-city-ghost.webp', aspect: 1.170 }] },
+    { id: 'happy-birds-sad-city-1', label: 'Happy Birds, Sad City — No. 1', images: [{ file: 'happy-birds-sad-city.webp', aspect: 1.202 }] },
+    { id: 'happy-birds-sad-city-2', label: 'Happy Birds, Sad City — No. 2', images: [{ file: 'happy-birds-sad-city-2.webp', aspect: 1.213 }] },
+    { id: 'happy-birds-sad-city-3', label: 'Happy Birds, Sad City — No. 3', images: [{ file: 'happy-birds-sad-city-3.webp', aspect: 1.105 }] },
+    { id: 'happy-birds-sad-city-ghost', label: 'Happy Birds, Sad City — Ghost', images: [{ file: 'happy-birds-sad-city-ghost.webp', aspect: 1.170 }] },
     {
       id: 'sad-birds-sad-city',
       title: 'Sad Birds, Sad City',
       images: [{ file: 'sad-birds-sad-city.webp', aspect: 1.164 }]
     },
-    { id: 'the-guacamaya-thinker-1', label: 'No. 1', images: [{ file: 'the-guacamaya-thinker.webp', aspect: 0.683 }] },
-    { id: 'the-guacamaya-thinker-2', label: 'No. 2', images: [{ file: 'the-guacamaya-thinker-2.webp', aspect: 0.534 }] },
+    { id: 'the-guacamaya-thinker-1', label: 'The Guacamaya Thinker — No. 1', images: [{ file: 'the-guacamaya-thinker.webp', aspect: 0.683 }] },
+    { id: 'the-guacamaya-thinker-2', label: 'The Guacamaya Thinker — No. 2', images: [{ file: 'the-guacamaya-thinker-2.webp', aspect: 0.534 }] },
     {
       id: 'lines-of-hope',
       title: 'Lines of Hope',
@@ -67,8 +67,8 @@ My heart has always remained with the people of Venezuela who continue to suffer
       title: 'Freedom Night',
       images: [{ file: 'freedom-night.webp', aspect: 1.004 }]
     },
-    { id: 'freedom-question-1', label: 'No. 1', images: [{ file: 'freedom-question.webp', aspect: 0.748 }] },
-    { id: 'freedom-question-2', label: 'No. 2', images: [{ file: 'freedom-question-2.webp', aspect: 0.734 }] }
+    { id: 'freedom-question-1', label: 'Freedom? — No. 1', images: [{ file: 'freedom-question.webp', aspect: 0.748 }] },
+    { id: 'freedom-question-2', label: 'Freedom? — No. 2', images: [{ file: 'freedom-question-2.webp', aspect: 0.734 }] }
   ],
   groups: [
     {

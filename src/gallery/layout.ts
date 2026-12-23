@@ -6,7 +6,7 @@
 // always comes to rest exactly where the art is — there is no separate "magic
 // number" list of painting positions that could drift out of sync.
 
-import { surfacesOf } from '../content/catalogue.ts';
+import { surfacesOf } from '~/content/catalogue';
 import type { Artwork, ArtworkImage, Display, Panel, ResolvedRoom } from '~/types';
 
 export const ROOM = {

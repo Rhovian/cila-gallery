@@ -28,7 +28,7 @@ export type Artwork = {
   id: string;
   /** Formal title, when known. An artwork without one needs a `label`. */
   title?: string;
-  /** Identifies an artwork within its group, e.g. "No. 2", "Ghost". */
+  /** Identifies an artwork that has no formal title, e.g. "Freedom? — No. 2". */
   label?: string;
   year?: string;
   medium?: string;

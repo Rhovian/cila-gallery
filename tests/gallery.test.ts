@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { resolveCatalogue } from '../src/content/catalogue.ts';
-import { artworkLabel, groupLabel } from '../src/gallery/labels.ts';
-import { layoutRoom } from '../src/gallery/layout.ts';
-import { closestVisit, holdProgress, phaseAt, planTour, scheduleTour } from '../src/gallery/tour.ts';
-import type { Collection, Room } from '../src/types.ts';
+import { resolveCatalogue } from '~/content/catalogue';
+import { artworkLabel, groupLabel } from '~/gallery/labels';
+import { layoutRoom } from '~/gallery/layout';
+import { closestVisit, holdProgress, phaseAt, planTour, scheduleTour } from '~/gallery/tour';
+import type { Collection, Room, TourMode } from '~/types';
 
 const image = (file: string) => ({ file, aspect: 1 });
 
@@ -20,7 +20,7 @@ const sample = (): { collection: Collection; room: Room } => ({
       { id: 'a', label: 'No. 1', images: [image('a.webp')] },
       { id: 'b', label: 'No. 2', images: [image('b.webp')] }
     ],
-    groups: [{ id: 'pair', title: 'Pair', artworks: ['a', 'b'] }]
+    groups: [{ id: 'pair', title: 'Pair', story: 'Shared', artworks: ['a', 'b'] }]
   },
   room: { id: 'room', number: 'I', collection: 'sample', displays: [{ group: 'pair' }, { artwork: 'diptych' }] }
 });
@@ -36,7 +36,16 @@ test('a diptych is one artwork with two surfaces; a pair is two artworks', () =>
   );
   const [pair, diptych] = layout.displays;
   assert.equal(groupLabel(pair!.group!).credit, '2 works');
-  assert.equal(artworkLabel(layout.room.collection, diptych!.artworks[0]!).credit, '1 work, 2 panels');
+  assert.equal(artworkLabel(diptych!.artworks[0]!).credit, '1 work, 2 panels');
+});
+
+test('the default tour follows what hangs, whatever other groups exist', () => {
+  const content = sample();
+  content.collection.groups.unshift({ id: 'other', title: 'Other', story: 'Elsewhere', artworks: ['b'] });
+  const stops = (mode: TourMode) => planTour(layoutOf(content), mode).slice(1).map((v) => [v.label.title, v.label.body]);
+  assert.deepEqual(stops('desktop'), [['Pair', 'Shared'], ['Diptych', undefined]]);
+  assert.deepEqual(stops('mobile'),
+    [['No. 1', 'Shared'], ['No. 2', 'Shared'], ['Diptych — Left', undefined], ['Diptych — Right', undefined]]);
 });
 
 test('authoring errors name the place and the problem', () => {
@@ -73,5 +82,5 @@ test('an authored tour keeps repeat visits distinct around a narrative', () => {
   for (const visit of schedule.visits) assert.equal(phaseAt(schedule, holdProgress(schedule, visit)).visit, visit);
   assert.equal(closestVisit(schedule, first!, holdProgress(schedule, pause!) + 0.1), second);
   assert.equal(closestVisit(schedule, first!, 0), first);
-  assert.equal(phaseAt(schedule, 1).visit, group);
+  assert.equal(phaseAt(schedule, 1), schedule.phases.find((p) => p.visit === group && p.kind === 'hold'));
 });

@@ -19,6 +19,7 @@ Run on 22 December 2026 with headless Chromium (software WebGL) against the prod
 - The introduction shows at load, before any scrolling.
 - Scrolling forward shows the 11 displays in order and ends on Freedom?. Scrolling back shows the same stops in reverse.
 - Clicking Ghost shows "Happy Birds, Sad City — Ghost" and parks the tour at its group. The close-up stays after parking.
+- Clicking a painting before any scrolling replaces the "Scroll to enter" hint, and Escape leaves it dismissed.
 - A second click, a click away, Escape and the mouse wheel each return to the group.
 - A close-up survives resizing to 1000 × 800. At 1024 × 768 the whole group still fits.
 

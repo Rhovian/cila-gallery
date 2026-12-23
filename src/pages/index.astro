@@ -9,7 +9,7 @@ import { imageUrl, nameOf, surfacesOf } from '~/content/catalogue';
 const images = collections.flatMap((c) =>
   c.artworks.flatMap((a) => surfacesOf(a).map(({ image, panel }) => ({
     src: imageUrl(c, image),
-    alt: [nameOf(c, a), panel?.label].filter(Boolean).join(' — ')
+    alt: nameOf(a, panel)
   })))
 );
 const cells = Array.from({ length: 18 }, (_, i) => images[i % images.length]).filter(Boolean);

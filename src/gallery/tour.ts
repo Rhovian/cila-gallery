@@ -4,8 +4,8 @@
 // return to a stop all read from this schedule.
 
 import type { TourMode, TourStop } from '~/types';
-import { artworkLabel, groupLabel, introLabel, type Label } from './labels.ts';
-import type { RoomLayout, Surface } from './layout.ts';
+import { artworkLabel, groupLabel, introLabel, type Label } from './labels';
+import type { RoomLayout, Surface } from './layout';
 
 /** One visit. The same subject can be visited twice; each visit is its own object. */
 export interface Visit {
@@ -69,7 +69,7 @@ export function planTour(layout: RoomLayout, mode: TourMode): Visit[] {
     return {
       label: 'group' in stop
         ? groupLabel(first.display.group!)
-        : artworkLabel(room.collection, first.artwork, stop.panel === undefined ? undefined : first.panel),
+        : artworkLabel(first.artwork, first.display.group, stop.panel === undefined ? undefined : first.panel),
       surfaces,
       closeUp: mode === 'mobile' || surfaces.length < first.display.surfaces.length
     };
