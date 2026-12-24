@@ -21,7 +21,6 @@ const room = `/gallery/${rooms.find((r) => r.collection === collection)!.id}/roo
       <div>
         <a href="/gallery">Works</a>
         <a href="#artist">Artist</a>
-        <a href="#cause">The cause</a>
         <a href="#contact">Contact</a>
       </div>
     </nav>
@@ -33,7 +32,6 @@ const room = `/gallery/${rooms.find((r) => r.collection === collection)!.id}/roo
           <p class="credit">An exhibition by Carolina Lauver Amat</p>
           <h1>Venezuela <em>Impressions</em></h1>
           <blockquote>“My heart has always remained with the people of Venezuela who continue to suffer.”</blockquote>
-          <p>Offered in support of children in Venezuela.</p>
           <div class="enter">
             <a class="button" href={room}>Walk through the 3D exhibition <svg viewBox="0 0 42 14" aria-hidden="true"><path d="M0 7h41M34 0l7 7-7 7"/></svg></a>
             <a class="link" href="#works">See the works</a>
@@ -47,13 +45,6 @@ const room = `/gallery/${rooms.find((r) => r.collection === collection)!.id}/roo
         <div>
           {statement!.split(/\n\s*\n/).map((p) => <p>{p}</p>)}
           <p class="by">Carolina Lauver Amat, artist’s statement</p>
-        </div>
-        <div id="cause">
-          <h2>Supporting children in Venezuela</h2>
-          <div>
-            <p>Carolina is offering works from this series to raise funds for children in Venezuela. Contact her directly about availability, pricing, shipping and how your purchase contributes.</p>
-            <a class="link" href={inquiry(collection)}>Ask about the fundraiser</a>
-          </div>
         </div>
       </section>
       <section id="works" aria-label="The collection">
@@ -128,7 +119,7 @@ const room = `/gallery/${rooms.find((r) => r.collection === collection)!.id}/roo
         </div>
         <div id="contact">
           <h2>Interested in a work?</h2>
-          <p>Write to Carolina about the piece you have in mind and how the sale supports children in Venezuela.</p>
+          <p>Ask Carolina about the availability, price and shipping of a work.</p>
           <a class="link" href={inquiry(collection)}>Contact Carolina</a>
         </div>
       </section>
@@ -146,7 +137,6 @@ const room = `/gallery/${rooms.find((r) => r.collection === collection)!.id}/roo
     --ink: #292622;
     --cream: #faf8f4;
     --soft: #5a544c;
-    --edge: #432c182f;
     --g: clamp(24px, 5.5vw, 120px);
     --sans: Inter, sans-serif;
     color: var(--ink);
@@ -206,7 +196,6 @@ const room = `/gallery/${rooms.find((r) => r.collection === collection)!.id}/roo
     letter-spacing: -.012em;
     text-wrap: balance;
   }
-  .hero blockquote + p { margin-top: .7em; font-size: clamp(18px, 1.35vw, 26px); }
   .enter { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 2.4vw; margin-top: 4.6vh; }
   .button {
     display: inline-flex;
@@ -250,14 +239,6 @@ const room = `/gallery/${rooms.find((r) => r.collection === collection)!.id}/roo
   }
   .voice p { font-size: clamp(20px, 1.55vw, 32px); margin-bottom: 1em; text-wrap: pretty; max-width: 34em; }
   .voice .by { color: var(--soft); }
-  #cause {
-    grid-column: 1/-1;
-    display: grid;
-    grid-template-columns: inherit;
-    gap: inherit;
-    border-top: 1px solid var(--edge);
-    padding-top: 3.4vw;
-  }
   h2 { font-size: clamp(34px, 3.6vw, 76px); letter-spacing: -.035em; line-height: 1.02; text-wrap: balance; }
   #works { padding: 0 var(--g); }
   .set { margin-bottom: clamp(76px, 10.5vw, 200px); }
@@ -317,7 +298,7 @@ const room = `/gallery/${rooms.find((r) => r.collection === collection)!.id}/roo
     .hero { padding: 44svh var(--g) 5svh; }
     .city { inset: 0 0 auto; height: 62svh; mask-image: linear-gradient(#000 52%, transparent); }
     h1 { font-size: min(19vw, 12svh); line-height: .84; margin-top: .3em; }
-    .voice,#cause,.set > header,.monument,.beside,.closing { grid-template-columns: minmax(0, 1fr); }
+    .voice,.set > header,.monument,.beside,.closing { grid-template-columns: minmax(0, 1fr); }
     .set > header { margin-bottom: 28px; }
     .voice { gap: 34px; }
     .monument .side { position: static; }

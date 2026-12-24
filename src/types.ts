@@ -83,8 +83,6 @@ export interface Collection {
   title: string;
   /** Also describes the collection to search engines. */
   description: string;
-  /** Sold to raise funds for children in Venezuela; changes the wording of inquiries. */
-  fundraiser?: true;
   /** The artist's statement, or one drawn from it; longer than `description`. */
   statement?: string;
   statementTitle?: string;

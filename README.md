@@ -164,7 +164,7 @@ displays: [{ group: 'freedom-question' }, { artwork: 'waiting' }, { group: 'happ
 
 `columns` hangs a group in rows of that many, read left to right from the top. Without it the group hangs in one row, in walking order.
 
-To add a collection or room, register it in `src/content/index.ts`. The room's `id` is its URL, and its page and link from Works follow. A collection without a room has no entry link. A collection needs a `description`, which search engines also show; `statement` and `statementTitle` are optional. A collection page has a section, with its own link, for each group; `rows` arranges a group and says what each row shares, and square works hang as a grid of small pictures. Oman Impressions, like Venezuela Impressions, has a page of its own. `fundraiser: true` adds the wording about children in Venezuela to inquiries.
+To add a collection or room, register it in `src/content/index.ts`. The room's `id` is its URL, and its page and link from Works follow. A collection without a room has no entry link. A collection needs a `description`, which search engines also show; `statement` and `statementTitle` are optional. A collection page has a section, with its own link, for each group; `rows` arranges a group and says what each row shares, and square works hang as a grid of small pictures. Oman Impressions, like Venezuela Impressions, has a page of its own.
 
 ### Override the tour
 

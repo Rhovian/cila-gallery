@@ -10,6 +10,10 @@ const birdsAccount = `Carolina worked from recent photographs of Caracas, its st
 
 Against those dark, crumbling structures she set birds in brilliant color, “creating a sense of hope and emotional uplift while surrounded by despair and darkness”.`;
 
+const whiteFrame: Frame = { finish: 'white' };
+const greyFrame: Frame = { finish: '#999999' };
+const beigeFrame: Frame = { finish: '#dfcfb4' };
+
 // The mat evens out the different paper tones of the four photographs.
 const happyBirdsFrame: Frame = { finish: 'white', mat: { color: '#f0eadf' } };
 
@@ -18,7 +22,6 @@ export const venezuelaImpressions: Collection = {
   title: 'Venezuela Impressions',
   description:
     'Paintings drawn from memory, news, and longing. The city of Caracas as it was, as it is, as it cannot be again.',
-  fundraiser: true,
   cover: 'flying-over-the-helicoide-1',
   // Artist statement, as supplied by CILA (whitespace tidied, dashes normalised;
   // otherwise verbatim). Note: she refers to the body of work as "Colorless
@@ -47,12 +50,14 @@ The building still stands, she writes, but “it has become a monument to a far 
     },
     {
       id: 'flying-over-the-jails',
+      frame: whiteFrame,
       title: 'Flying over the Jails',
       year: '2020', medium: 'Ink and acrylic on paper', dimensions: '18 × 24 in',
       images: [{ file: 'flying-over-the-jails.webp', aspect: 1.374, width: 1393 }]
     },
     {
       id: 'spirit-of-liberty',
+      frame: greyFrame,
       title: 'Spirit of Liberty',
       year: '2021', medium: 'Acrylic, ink and charcoal on canvas', dimensions: '42 × 75 in',
       story: 'The macaw, our national bird, in flight against a sky that is also a sea.',
@@ -93,6 +98,7 @@ The visits changed how they felt about daily life. She calls them “a kind of n
     },
     {
       id: 'sad-birds-sad-city',
+      frame: whiteFrame,
       title: 'Sad Birds, Sad City',
       year: '2021', medium: 'Acrylic and pastels on Arches paper', dimensions: '14 × 16 in',
       story: 'Guacamayas without their color, among the dark stairways of a Caracas barrio.',
@@ -103,6 +109,7 @@ She answers with symbols and contrast, not a documentary record. Dark buildings 
     },
     {
       id: 'lines-of-hope',
+      frame: whiteFrame,
       title: 'Lines of Hope',
       year: '2020', medium: 'Monoprint and water-soluble wax pastels on Arches paper', dimensions: '14 × 16 in',
       story: 'Sometimes a line is a bird, sometimes a horizon, sometimes a hand reaching.',
@@ -125,30 +132,35 @@ Hope for change remains, and so does the fight to survive. Carolina has long liv
     },
     {
       id: 'contemplating',
+      frame: beigeFrame,
       title: 'Contemplating',
       year: '2025', medium: 'Watercolor, acrylic and ink on Arches paper', dimensions: '26 × 12 in',
       images: [{ file: 'contemplating.webp', aspect: 0.49, width: 1790 }]
     },
     {
       id: 'waiting',
+      frame: beigeFrame,
       title: 'Waiting',
       year: '2025', medium: 'Watercolor, acrylic and ink on Arches paper', dimensions: '26 × 12 in',
       images: [{ file: 'waiting.webp', aspect: 0.494, width: 889 }]
     },
     {
       id: 'freedom-night',
+      frame: greyFrame,
       title: 'Freedom Night',
       year: '2024', medium: 'Acrylic on canvas', dimensions: '30 × 30 in',
       images: [{ file: 'freedom-night.webp', aspect: 1.004, width: 1200 }]
     },
     {
       id: 'freedom-question-1',
+      frame: whiteFrame,
       label: 'Freedom? No. 1',
       year: '2020', medium: 'Acrylic and charcoal on wood', dimensions: '18 × 24 in',
       images: [{ file: 'freedom-question.webp', aspect: 0.748, width: 1200 }]
     },
     {
       id: 'freedom-question-2',
+      frame: whiteFrame,
       label: 'Freedom? No. 2',
       year: '2023', medium: 'Screen-printing ink and acrylic on paper', dimensions: '16 × 12 in',
       images: [{ file: 'freedom-question-2.webp', aspect: 0.734, width: 1200 }]

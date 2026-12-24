@@ -1,13 +1,13 @@
 ---
 import Page from '~/layouts/Page.astro';
 import { picture } from '~/content/catalogue';
-import { EMAIL, INSTAGRAM, PHONE, inquiry } from '~/content/inquiry';
+import { EMAIL, INSTAGRAM, PHONE } from '~/content/inquiry';
 import { venezuelaImpressions as venezuela } from '~/content/series/venezuela-impressions';
 
 const waiting = venezuela.artworks.find((a) => a.id === 'waiting')!.images![0]!;
 ---
 
-<Page current="contact" title="Contact" description="Write to Carolina Amat (CILA) about a work, a commission or an exhibition, or about the fundraiser for children in Venezuela.">
+<Page current="contact" title="Contact" description="Write to Carolina Amat (CILA) about a work, a commission or an exhibition.">
   <div class="text contact">
     <div>
       <p class="lead">Has a painting stayed with you? Write to Carolina about a work, a commission or an exhibition.</p>
@@ -16,7 +16,6 @@ const waiting = venezuela.artworks.find((a) => a.id === 'waiting')!.images![0]!;
         <div><dt class="note">Phone</dt><dd><a href={`tel:+1${PHONE.replace(/\D/g, '')}`}>{PHONE}</a></dd></div>
         <div><dt class="note">Instagram</dt><dd><a href={`https://www.instagram.com/${INSTAGRAM}/`}>@{INSTAGRAM}</a></dd></div>
       </dl>
-      <p>Carolina is offering works from <a href="/gallery/venezuela-impressions">Venezuela Impressions</a> to raise funds for children in Venezuela. <a href={inquiry(venezuela)}>Ask about the fundraiser</a>.</p>
     </div>
     <figure>
       <img {...picture(venezuela, waiting, '(max-width: 899px) 90vw, 32vw')} alt="Two blue guacamayas side by side on a wall above Caracas" />
@@ -31,7 +30,6 @@ const waiting = venezuela.artworks.find((a) => a.id === 'waiting')!.images![0]!;
   dl { margin: 2.5rem 0; border-top: 1px solid rgb(90 84 76 / 0.25); }
   dl div { display: grid; gap: 0.2rem 2rem; padding: 1.2rem 0; border-bottom: 1px solid rgb(90 84 76 / 0.25); }
   dd { font-size: clamp(1.5rem, 2.4vw, 2.6rem); line-height: 1.2; letter-spacing: -0.015em; overflow-wrap: anywhere; }
-  dl + p { max-width: 32em; }
   img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 100% 47%; box-shadow: 1px 2px 4px #27190740, 7px 18px 36px #56351424; }
   figcaption { margin-top: 1rem; }
   @media (min-width: 768px) { dl div { grid-template-columns: 7rem 1fr; align-items: baseline; } }
